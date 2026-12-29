@@ -1,0 +1,2719 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>平行宇宙の囲碁三連石壱号</title>
+  <style>
+    :root {
+      --bg-washi: #f4efe4;
+      --bg-panel: #fbf8f1;
+      --ink: #231f20;
+      --ink-sub: #5c5549;
+      --accent-vermilion: #c63d2f;
+      --accent-indigo: #244062;
+      --accent-gold: #b48536;
+      --border-soft: #d9ceb8;
+      --shadow: 0 4px 14px rgba(35, 25, 15, 0.11);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; padding: 0;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      background-color: var(--bg-washi);
+      background-image: radial-gradient(rgba(180,133,54,0.08) 1px, transparent 1px), radial-gradient(rgba(36,64,98,0.05) 1px, transparent 1px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: linear-gradient(135deg, #1d2d44 0%, #2b3f5c 100%);
+      color: #f8f4ec;
+      padding: 7px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      border-bottom: 2px solid var(--accent-gold);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.16);
+      flex-shrink: 0; flex-wrap: wrap;
+    }
+    .title-wrap { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .title-wrap h1 {
+      margin: 0;
+      font-size: clamp(0.95rem, 2.2vw, 1.22rem);
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+      letter-spacing: 0.05em; font-weight: 700;
+    }
+    .title-badge {
+      font-size: 0.68rem; background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.28); padding: 1px 7px; border-radius: 999px; color: #f4dfba;
+    }
+    .player-count-badge {
+      font-size: 0.72rem; background: rgba(180,133,54,0.28);
+      border: 1px solid rgba(244,223,186,0.45); padding: 2px 8px; border-radius: 999px; color: #fff3d6; font-weight: 700;
+    }
+    .header-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    button {
+      font-family: inherit; cursor: pointer; border: none; border-radius: 7px; font-weight: 600;
+      transition: transform 0.08s ease, background-color 0.15s ease, opacity 0.15s ease;
+      touch-action: manipulation;
+    }
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-header {
+      background: rgba(255,255,255,0.12); color: #fff;
+      border: 1px solid rgba(255,255,255,0.25); padding: 5px 10px; font-size: 0.78rem;
+    }
+    .btn-header:hover:not(:disabled) { background: rgba(255,255,255,0.22); }
+    .btn-header-accent { background: rgba(198,61,47,0.35); border-color: rgba(255,196,188,0.45); }
+    .btn-header-accent:hover:not(:disabled) { background: rgba(198,61,47,0.52); }
+    main {
+      flex: 1; width: fit-content; max-width: 100%; margin: 0 auto;
+      padding: 8px 12px 12px;
+      display: grid; grid-template-columns: auto 295px; gap: 10px; align-items: start; align-content: start;
+    }
+    .status-banner {
+      grid-column: 1 / -1; background: var(--bg-panel);
+      border: 1px solid var(--border-soft); border-left: 5px solid var(--accent-indigo);
+      border-radius: 9px; padding: 7px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: var(--shadow); flex-wrap: wrap;
+    }
+    .status-main { display: flex; align-items: center; gap: 8px; font-size: clamp(0.88rem, 1.8vw, 0.98rem); font-weight: 700; }
+    .turn-stone-icon { width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+    .turn-stone-icon.black { background: radial-gradient(circle at 32% 30%, #555, #111 70%); }
+    .turn-stone-icon.white { background: radial-gradient(circle at 32% 30%, #fff, #dcd7cb 75%); border: 1px solid #aaa; }
+    .status-sub { font-size: 0.8rem; color: var(--accent-vermilion); font-weight: 700; min-height: 1.1em; }
+    .online-bar {
+      grid-column: 1 / -1; background: #eef4fb; border: 1.5px solid #9ab6d6; border-radius: 9px;
+      padding: 7px 12px; display: none; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; font-size: 0.82rem; color: #1c3554; box-shadow: var(--shadow);
+    }
+    .online-bar.active { display: flex; }
+    .online-bar-info { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .room-pill { background: #1d2d44; color: #fff3d6; padding: 2px 9px; border-radius: 999px; font-weight: 800; letter-spacing: 0.06em; }
+    .online-role-pill { background: #fff; border: 1px solid #b5cbe3; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+    .online-bar-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .btn-online-mini { background: #fff; border: 1px solid #8aa9cc; color: #1d3557; padding: 4px 9px; font-size: 0.75rem; }
+    .btn-online-mini:hover:not(:disabled) { background: #dde9f7; }
+    .board-column { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .board-frame {
+      width: min(448px, 62vh, 92vw); height: min(448px, 62vh, 92vw); padding: 6px; border-radius: 10px;
+      background: linear-gradient(145deg, #9c6f38, #6b481f);
+      box-shadow: 0 8px 20px rgba(35,22,10,0.25), inset 0 1px 1px rgba(255,235,195,0.35);
+      display: flex; align-items: center; justify-content: center; position: relative; flex-shrink: 0;
+    }
+    #go-board { width: 100%; height: 100%; border-radius: 5px; display: block; cursor: pointer; touch-action: manipulation; }
+    .board-hint {
+      width: 100%; max-width: min(448px, 62vh, 92vw); font-size: 0.74rem; color: var(--ink-sub);
+      background: rgba(251,248,241,0.9); border: 1px solid var(--border-soft);
+      border-radius: 7px; padding: 5px 9px; text-align: center; line-height: 1.35;
+    }
+    .adjust-bar {
+      width: 100%; max-width: min(448px, 62vh, 92vw); background: #fff7e6;
+      border: 2px solid var(--accent-vermilion); border-radius: 9px; padding: 8px 10px;
+      display: none; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .adjust-bar.active { display: flex; }
+    .adjust-bar p { margin: 0; font-size: 0.78rem; font-weight: 600; color: #6b221a; }
+    .side-panel { display: flex; flex-direction: column; gap: 8px; width: 295px; }
+    .card { background: var(--bg-panel); border: 1px solid var(--border-soft); border-radius: 10px; padding: 9px 11px; box-shadow: var(--shadow); }
+    .players-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .player-box { border: 2px solid var(--border-soft); border-radius: 8px; padding: 7px 8px; background: #fff; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+    .player-box.active { border-color: var(--accent-vermilion); box-shadow: 0 0 0 2px rgba(198,61,47,0.14); }
+    .player-head { display: flex; align-items: center; gap: 5px; font-weight: 700; font-size: 0.84rem; margin-bottom: 2px; }
+    .player-role { font-size: 0.7rem; color: var(--ink-sub); margin-bottom: 4px; display: block; }
+    .stat-row { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--ink-sub); margin-top: 2px; }
+    .stat-val { font-weight: 700; color: var(--ink); }
+    .meta-strip {
+      margin-top: 7px; padding-top: 6px; border-top: 1px dashed var(--border-soft);
+      display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--ink-sub); flex-wrap: wrap; gap: 4px;
+    }
+    .controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .btn-action { padding: 8px 6px; font-size: 0.8rem; border: 1px solid var(--border-soft); background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .btn-action:hover:not(:disabled) { background: #f2eadb; }
+    .btn-confirm-touch { background: #e8f5e9; border-color: #81c784; color: #1b5e20; }
+    .btn-confirm-touch:hover:not(:disabled) { background: #c8e6c9; }
+    .btn-cancel { background: #fff5f3; border-color: #e6b8b2; color: #9e2a1f; }
+    .btn-cancel:hover:not(:disabled) { background: #fce5e1; }
+    .btn-undo { background: #fff8e1; border-color: #e5c675; color: #795508; }
+    .btn-undo:hover:not(:disabled) { background: #ffecb3; }
+    .btn-pass { background: #eef3f8; border-color: #bfd0e2; color: var(--accent-indigo); }
+    .btn-pass:hover:not(:disabled) { background: #dde8f3; }
+    .btn-resign { grid-column: 1 / -1; background: #f8f2ee; border-color: #dfc9be; color: #7c382d; }
+    .btn-primary { background: linear-gradient(135deg, #c63d2f, #a72d21); color: #fff; padding: 10px 16px; font-size: 0.92rem; }
+    .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #d34637, #b33225); }
+    .btn-secondary { background: #ede6d8; color: var(--ink); padding: 9px 14px; font-size: 0.86rem; }
+    .btn-secondary:hover:not(:disabled) { background: #e2d8c5; }
+    .log-title { font-size: 0.76rem; font-weight: 700; color: var(--ink-sub); margin: 0 0 5px; display: flex; justify-content: space-between; }
+    .log-list { list-style: none; margin: 0; padding: 0; max-height: 106px; overflow-y: auto; font-size: 0.74rem; display: flex; flex-direction: column; gap: 3px; }
+    .log-list li { padding: 3px 6px; background: #fff; border-radius: 5px; border: 1px solid #ece3d2; line-height: 1.3; }
+    .log-list li.highlight { border-left: 3px solid var(--accent-vermilion); }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(20,18,16,0.62); backdrop-filter: blur(2px);
+      display: none; align-items: center; justify-content: center; padding: 10px; z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--bg-panel); border: 2px solid var(--accent-gold); border-radius: 14px;
+      width: 100%; max-width: 520px; max-height: 94vh; overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35); padding: 16px; color: var(--ink);
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border-soft); padding-bottom: 7px; margin-bottom: 10px; gap: 8px;
+    }
+    .modal-header h2 { margin: 0; font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 1.12rem; color: var(--accent-indigo); }
+    .form-group { margin-bottom: 0; }
+    .form-label { display: block; font-size: 0.78rem; font-weight: 700; margin-bottom: 3px; color: var(--ink); }
+    .form-select, .form-input, .form-textarea {
+      width: 100%; padding: 7px 9px; font-family: inherit; font-size: 16px; font-weight: 500;
+      color: var(--ink); background: #fff; border: 1.5px solid var(--border-soft); border-radius: 8px; outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .form-select { font-size: 0.84rem; font-weight: 600; cursor: pointer; }
+    .form-select:disabled { background: #f1ece2; color: var(--ink-sub); cursor: not-allowed; }
+    .form-textarea { resize: vertical; min-height: 82px; line-height: 1.45; }
+    .form-select:focus, .form-input:focus, .form-textarea:focus { border-color: var(--accent-indigo); box-shadow: 0 0 0 2px rgba(36,64,98,0.14); }
+
+    /* 対局設定モーダル（PC・スマホ共通で1画面に収まる2列グリッド） */
+    .settings-card { padding: 13px 14px; }
+    .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+    .settings-group-full { grid-column: 1 / -1; }
+    .online-setup-box { display: none; background: #eef4fb; border: 1.5px solid #a8c1de; border-radius: 10px; padding: 9px 10px; margin-top: 9px; }
+    .online-setup-box.active { display: block; }
+    .online-setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+    .online-setup-box .form-input { padding: 6px 8px; font-size: 15px; }
+    .online-setup-error { color: var(--accent-vermilion); font-size: 0.78rem; font-weight: 700; margin-top: 5px; min-height: 1em; line-height: 1.35; }
+    .note-text { font-size: 0.72rem; color: var(--ink-sub); margin-top: 4px; line-height: 1.35; }
+    .settings-bottom { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--border-soft); }
+    .settings-bottom .note-text { margin: 0 0 8px; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .settings-footer { margin-top: 0; }
+    .settings-submit { padding: 9px 20px; font-size: 0.92rem; }
+
+    .comments-modal-card { max-width: 620px; }
+    .community-summary-bar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      background: #f3ece0; border: 1px solid var(--border-soft); border-radius: 8px;
+      padding: 8px 11px; margin-bottom: 12px; font-size: 0.82rem;
+    }
+    .community-mode-pill {
+      display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: #e5eef7; color: var(--accent-indigo); border: 1px solid #bfd0e2;
+    }
+    .community-mode-pill.local { background: #fff4e5; color: #8a4b08; border-color: #f0c98d; }
+    .comment-form-box { background: #fff; border: 1px solid var(--border-soft); border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+    .comment-form-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; margin-bottom: 8px; }
+    .comment-meta-preview { font-size: 0.75rem; color: var(--ink-sub); background: #faf6ee; border: 1px solid #ebe2d0; padding: 7px 9px; border-radius: 7px; white-space: nowrap; }
+    .comment-form-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 8px; flex-wrap: wrap; }
+    .char-counter { font-size: 0.74rem; color: var(--ink-sub); }
+    .comment-locked-notice {
+      background: #fff8e6; border: 1px solid #e6c67c; color: #6f4b09;
+      padding: 9px 11px; border-radius: 8px; font-size: 0.8rem; margin-bottom: 10px; line-height: 1.45;
+    }
+    .comment-feedback { font-size: 0.78rem; font-weight: 700; margin-top: 6px; min-height: 1.1em; }
+    .comment-feedback.ok { color: #1b5e20; }
+    .comment-feedback.err { color: var(--accent-vermilion); }
+    .comment-list-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .comment-list-header h3 { margin: 0; font-size: 0.94rem; color: var(--accent-indigo); }
+    .btn-mini { padding: 4px 9px; font-size: 0.74rem; background: #ede6d8; color: var(--ink); }
+    .btn-mini:hover:not(:disabled) { background: #e1d6c1; }
+    .comment-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; }
+    .comment-item { background: #fff; border: 1px solid var(--border-soft); border-left: 4px solid var(--accent-gold); border-radius: 8px; padding: 9px 11px; }
+    .comment-item-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+    .comment-author { font-weight: 700; font-size: 0.85rem; color: var(--ink); }
+    .comment-tag { font-size: 0.7rem; background: #f3ece0; color: var(--ink-sub); padding: 1px 6px; border-radius: 999px; border: 1px solid #e2d7c3; }
+    .comment-date { font-size: 0.71rem; color: var(--ink-sub); margin-left: auto; }
+    .comment-body { margin: 0; font-size: 0.84rem; line-height: 1.5; color: var(--ink); white-space: pre-wrap; word-break: break-word; }
+    .comment-empty { text-align: center; font-size: 0.82rem; color: var(--ink-sub); padding: 18px 10px; background: #fff; border: 1px dashed var(--border-soft); border-radius: 8px; }
+    @media (min-width: 768px) {
+      .settings-card { max-width: min(680px, 94vw); padding: 18px 22px; }
+      .settings-card .modal-header { padding-bottom: 8px; margin-bottom: 12px; }
+      .settings-card .modal-header h2 { font-size: 1.18rem; }
+      .settings-grid { gap: 12px 18px; }
+      .settings-card .form-label { font-size: 0.84rem; margin-bottom: 4px; }
+      .settings-card .form-select { padding: 8px 10px; font-size: 0.88rem; }
+      .online-setup-box { padding: 11px 12px; margin-top: 12px; }
+      .online-setup-box .form-input { padding: 8px 10px; font-size: 16px; }
+      .settings-bottom {
+        display: flex; align-items: center; justify-content: space-between; gap: 18px;
+        margin-top: 14px; padding-top: 12px;
+      }
+      .settings-bottom .note-text { margin: 0; flex: 1; font-size: 0.76rem; }
+      .settings-footer { flex-shrink: 0; }
+      .settings-submit { padding: 11px 24px; font-size: 0.96rem; white-space: nowrap; }
+    }
+    .rules-body h3 { font-size: 0.94rem; color: var(--accent-vermilion); margin: 12px 0 5px; border-left: 4px solid var(--accent-vermilion); padding-left: 8px; }
+    .rules-body ul { margin: 4px 0 8px; padding-left: 18px; font-size: 0.84rem; line-height: 1.5; }
+    .result-winner { text-align: center; font-size: 1.2rem; font-weight: 800; color: var(--accent-vermilion); margin: 4px 0 12px; font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; }
+    .score-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; background: #fff; border-radius: 8px; overflow: hidden; border: 1px solid var(--border-soft); }
+    .score-table th, .score-table td { padding: 7px 9px; border-bottom: 1px solid #ece3d2; text-align: center; }
+    .score-table th { background: #f3ece0; font-weight: 700; }
+    .score-table tr.total-row td { font-weight: 800; background: #faf5eb; font-size: 0.94rem; }
+    @media (max-width: 780px) {
+      main { width: 100%; grid-template-columns: 1fr; padding: 6px 8px 12px; gap: 6px; justify-items: center; }
+      .status-banner, .online-bar { width: 100%; max-width: 440px; padding: 6px 10px; }
+      .board-frame { width: min(74vw, 45vh, 380px); height: min(74vw, 45vh, 380px); padding: 5px; }
+      .board-hint { max-width: 440px; font-size: 0.7rem; padding: 4px 8px; }
+      .side-panel { width: 100%; max-width: 440px; gap: 6px; }
+      .card { padding: 7px 9px; }
+      .log-list { max-height: 76px; }
+      header { padding: 6px 10px; }
+      .btn-header { padding: 4px 8px; font-size: 0.74rem; }
+      .comment-form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-wrap">
+      <h1>平行宇宙の囲碁三連石壱号</h1>
+      <span id="header-badge" class="title-badge">13路盤・三連石3本・60%/40%</span>
+      <span id="player-count-badge" class="player-count-badge" title="実際に1手以上プレイした人数">プレイ人数: 0人</span>
+    </div>
+    <div class="header-actions">
+      <button id="btn-comments" class="btn-header btn-header-accent" type="button">感想・掲示板 (<span id="comment-count-badge">0</span>)</button>
+      <button id="btn-rules" class="btn-header" type="button">ルール説明</button>
+      <button id="btn-sound" class="btn-header" type="button">効果音: ON</button>
+      <button id="btn-restart" class="btn-header" type="button">最初からやり直す</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="status-banner" aria-live="polite">
+      <div class="status-main">
+        <span id="status-stone" class="turn-stone-icon black"></span>
+        <span id="status-text">対局設定を選択してください</span>
+      </div>
+      <div id="status-sub" class="status-sub"></div>
+    </div>
+
+    <div id="online-bar" class="online-bar">
+      <div class="online-bar-info">
+        <span id="online-room-pill" class="room-pill">ルーム: ----</span>
+        <span id="online-role-pill" class="online-role-pill">あなたは黒番</span>
+        <span id="online-conn-text">待機中…</span>
+      </div>
+      <div class="online-bar-actions">
+        <button id="btn-copy-room" class="btn-online-mini" type="button">ルーム番号をコピー</button>
+        <button id="btn-copy-invite" class="btn-online-mini" type="button">招待URLをコピー</button>
+      </div>
+    </div>
+
+    <section class="board-column">
+      <div class="board-frame">
+        <canvas id="go-board"></canvas>
+      </div>
+      <div id="board-hint" class="board-hint">
+        序盤は三連石（黒横・白縦・初期3本）を打ち、その後は通常石。三連石も仮置き＆確率抽選に対応しています。
+      </div>
+      <div id="adjust-bar" class="adjust-bar">
+        <p>死石調整モード：盤面の石をクリックして死石の指定を切り替えできます（天元に繋がる石は生き）。</p>
+        <button id="btn-finish-adjust" class="btn-primary" type="button">スコア確定</button>
+      </div>
+    </section>
+
+    <aside class="side-panel">
+      <div class="card">
+        <div class="players-grid">
+          <div id="card-black" class="player-box active">
+            <div class="player-head">
+              <span class="turn-stone-icon black" style="width:15px;height:15px;"></span>
+              <span>黒（先手）</span>
+            </div>
+            <span id="role-black" class="player-role">あなた</span>
+            <div class="stat-row"><span>アゲハマ</span><span id="cap-black" class="stat-val">0</span></div>
+            <div class="stat-row"><span>三連石</span><span id="bar-black" class="stat-val">残3本</span></div>
+          </div>
+          <div id="card-white" class="player-box">
+            <div class="player-head">
+              <span class="turn-stone-icon white" style="width:15px;height:15px;"></span>
+              <span>白（後手）</span>
+            </div>
+            <span id="role-white" class="player-role">CPU（中級）</span>
+            <div class="stat-row"><span>アゲハマ</span><span id="cap-white" class="stat-val">0</span></div>
+            <div class="stat-row"><span>三連石</span><span id="bar-white" class="stat-val">残3本</span></div>
+          </div>
+        </div>
+        <div class="meta-strip">
+          <span id="meta-komi">コミ: 6.5目（互先）</span>
+          <span id="meta-difficulty">CPU: 中級</span>
+          <span id="meta-turn">手数: 0</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="controls-grid">
+          <button id="btn-confirm-touch" class="btn-action btn-confirm-touch" type="button" disabled>着手確定</button>
+          <button id="btn-cancel-first" class="btn-action btn-cancel" type="button" disabled>1手目キャンセル</button>
+          <button id="btn-undo" class="btn-action btn-undo" type="button" disabled>待った（2手戻す）</button>
+          <button id="btn-pass" class="btn-action btn-pass" type="button" disabled>パス</button>
+          <button id="btn-resign" class="btn-action btn-resign" type="button" disabled>投了</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="log-title">
+          <span>進行記録</span>
+          <span id="log-prob-label" style="font-weight:400;">60% / 40%</span>
+        </div>
+        <ul id="log-list" class="log-list">
+          <li>対局開始をお待ちください。</li>
+        </ul>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 対局設定モーダル -->
+  <div id="settings-modal" class="modal-backdrop open" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card settings-card">
+      <div class="modal-header"><h2 id="settings-title">対局設定</h2></div>
+      <form id="settings-form" class="settings-form">
+        <div class="settings-grid">
+          <div class="form-group settings-group-full">
+            <label class="form-label" for="opponent-select">対戦相手・形式</label>
+            <select id="opponent-select" name="opponent" class="form-select">
+              <option value="advanced">CPU：上級</option>
+              <option value="intermediate" selected>CPU：中級</option>
+              <option value="beginner">CPU：初級</option>
+              <option value="pvp">人間対人間（同じ端末で交互）</option>
+              <option value="online-host">ネット対戦：ルームを作る（黒番）</option>
+              <option value="online-guest">ネット対戦：ルームに参加（白番）</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="size-select">碁盤のサイズ</label>
+            <select id="size-select" name="boardSize" class="form-select">
+              <option value="9">9路盤</option>
+              <option value="13" selected>13路盤</option>
+              <option value="19">19路盤</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="bar-count-select">三連石の本数</label>
+            <select id="bar-count-select" name="barCount" class="form-select">
+              <option value="0">0本</option>
+              <option value="1">1本</option>
+              <option value="2">2本</option>
+              <option value="3" selected>3本</option>
+              <option value="4">4本</option>
+              <option value="5">5本</option>
+              <option value="6">6本</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="prob-select">石が現実化する確率</label>
+            <select id="prob-select" name="prob1" class="form-select">
+              <option value="50">50%・50%</option>
+              <option value="60" selected>60%・40%</option>
+              <option value="70">70%・30%</option>
+              <option value="80">80%・20%</option>
+              <option value="90">90%・10%</option>
+              <option value="100">100%・0%（通常着手）</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="handicap-select">置き石（ハンデ）</label>
+            <select id="handicap-select" name="handicap" class="form-select">
+              <option value="none" selected>置き石なし（互先・コミ6.5目）</option>
+              <option value="B2">黒石 2子（コミ0目）</option>
+              <option value="B4">黒石 4子（コミ0目）</option>
+              <option value="B6">黒石 6子（コミ0目）</option>
+              <option value="W2">白石 2子（コミ0目）</option>
+              <option value="W4">白石 4子（コミ0目）</option>
+              <option value="W6">白石 6子（コミ0目）</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="online-setup-box" class="online-setup-box">
+          <div class="online-setup-grid">
+            <div>
+              <label class="form-label" for="online-room-id">ルーム番号（合言葉）</label>
+              <input id="online-room-id" class="form-input" type="text" maxlength="20" placeholder="空欄なら自動発行" />
+            </div>
+            <div>
+              <label class="form-label" for="online-player-name">お名前（任意）</label>
+              <input id="online-player-name" class="form-input" type="text" maxlength="20" placeholder="例: たろう" />
+            </div>
+          </div>
+          <div id="online-setup-note" class="note-text">
+            ※ルーム番号を相手に伝えてください。相手が同じ番号で参加すると対局が始まります。
+          </div>
+          <div id="online-setup-error" class="online-setup-error" aria-live="polite"></div>
+        </div>
+
+        <div class="settings-bottom">
+          <p id="settings-note-text" class="note-text">
+            ※CPU対戦時は黒番です。置き石なし・白石置き石は黒番から、黒石置き石は白番から開始します（2子：右上・左下、4子：四隅、6子：四隅＋左右の辺の星）。
+          </p>
+          <div class="modal-footer settings-footer">
+            <button id="btn-close-settings" class="btn-secondary" type="button" style="display:none;">対局に戻る</button>
+            <button id="btn-submit-settings" class="btn-primary settings-submit" type="submit">対局開始</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ルール説明モーダル -->
+  <div id="rules-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+    <div class="modal-card rules-body">
+      <div class="modal-header"><h2 id="rules-title">「平行宇宙の囲碁三連石壱号」ルール</h2></div>
+      <h3>1. 序盤の「三連石（さんれんせき）」</h3>
+      <ul>
+        <li>対局設定で選んだ本数（<strong>0〜6本</strong>、初期値<strong>3本</strong>）の分だけ、序盤に碁石3個が滑らかなくびれで連なった<strong>三連石</strong>を交互に打ちます（0本の場合は最初から通常石のみ）。</li>
+        <li><strong>黒の三連石</strong>は選んだ交点を中心に<strong>横向き3点</strong>、<strong>白の三連石</strong>は<strong>縦向き3点</strong>に配置します。</li>
+        <li>3点のうち1点でも盤外にはみ出す場所、すでに他の石・三連石と重なる場所、天元（禁区）に重なる場所には置けません。</li>
+        <li>囲まれて呼吸点（ダメ）が0になると、三連石は3子まとめて取り除かれ、相手のアゲハマに<strong>3個</strong>加算されます。</li>
+      </ul>
+      <h3>2. 仮置きと確率確定（三連石・通常石 共通）</h3>
+      <ul>
+        <li>三連石も「3個の石がつながった1つの石」として扱い、設定確率が 50/50〜90/10 の場合は異なる2か所に<strong>仮置き</strong>し、1秒間の点滅抽選でどちらか1つだけが確定します（1手目の中心クリックまたは「1手目キャンセル」で取消可）。</li>
+        <li><strong>100%・0%</strong> を選択した場合は通常の囲碁と同様に1手ずつ交互に即時確定します。</li>
+        <li>三連石を打ち終えた後（0本の場合は1手目から）は、通常の碁石を1個ずつ打ちます。</li>
+      </ul>
+      <h3>3. 天元禁区（天元の聖域ルール）</h3>
+      <ul>
+        <li>中央の交点「天元」（駐禁マーク）に確定した通常石は即座に消滅し、<strong>天元に隣接・連結する石は常に呼吸点が1つ以上あるため絶対に取られません</strong>。</li>
+      </ul>
+      <h3>4. 操作方法・待った・ネット対戦・終局</h3>
+      <ul>
+        <li><strong>PC</strong>：マウスを合わせてプレビューを確認し、クリックで仮置き／着手します。</li>
+        <li><strong>スマホ・タブレット</strong>：1回目のタップで位置をプレビューし、同じ交点をもう1回タップ（または「着手確定」ボタン）で仮置き／着手します。</li>
+        <li><strong>ネット対戦</strong>：1人が「ルームを作る（黒番）」でルーム番号を発行し、もう1人が「ルームに参加（白番）」で同じ番号を入力するとオンラインで対局できます。</li>
+        <li><strong>待った</strong>：CPU対戦中のみ、自分の直前の1手＋CPUの応手の合計2手分を巻き戻せます。</li>
+        <li><strong>終局</strong>：双方連続パスで終局し、「地 ＋ アゲハマ ＋ コミ」で勝敗を決定します（コウの禁止ルールはありません）。</li>
+      </ul>
+      <div class="modal-footer"><button id="btn-close-rules" class="btn-primary" type="button">閉じる</button></div>
+    </div>
+  </div>
+
+  <!-- 終局結果モーダル -->
+  <div id="result-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="result-title">
+    <div class="modal-card">
+      <div class="modal-header"><h2 id="result-title">終局結果</h2></div>
+      <div id="result-winner" class="result-winner"></div>
+      <div id="result-body"></div>
+      <div class="modal-footer">
+        <button id="btn-open-comments-from-result" class="btn-secondary" type="button">感想を書く・読む</button>
+        <button id="btn-adjust-dead" class="btn-secondary" type="button">盤面で死石を調整</button>
+        <button id="btn-new-from-result" class="btn-primary" type="button">もう一度対局する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 感想・掲示板モーダル -->
+  <div id="comments-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="comments-title">
+    <div class="modal-card comments-modal-card">
+      <div class="modal-header">
+        <h2 id="comments-title">プレーヤーの感想・掲示板</h2>
+        <button id="btn-close-comments-top" class="btn-mini" type="button">✕ 閉じる</button>
+      </div>
+      <div class="community-summary-bar">
+        <div>累計プレイ人数：<strong id="modal-player-count">0</strong>人 ／ 感想：<strong id="modal-comment-count">0</strong>件</div>
+        <span id="community-mode-pill" class="community-mode-pill local">ローカル保存モード</span>
+      </div>
+      <div id="comment-locked-notice" class="comment-locked-notice" style="display:none;">
+        ※感想の投稿は<strong>実際に1手以上プレイしたプレーヤー</strong>のみ行えます（みんなの感想を読むことはいつでも可能です）。対局を開始して1手進めると投稿フォームが有効になります。
+      </div>
+      <form id="comment-form" class="comment-form-box">
+        <div class="comment-form-row">
+          <div>
+            <label class="form-label" for="comment-name">お名前（ニックネーム）</label>
+            <input id="comment-name" class="form-input" type="text" maxlength="20" placeholder="名無しの棋士" />
+          </div>
+          <div id="comment-meta-preview" class="comment-meta-preview">対局設定: 13路盤・CPU中級</div>
+        </div>
+        <div>
+          <label class="form-label" for="comment-message">ゲームの感想・戦略メモなど</label>
+          <textarea id="comment-message" class="form-textarea" maxlength="300" placeholder="プレイした感想や、三連石・平行宇宙ルールの面白かった点などを書いてください"></textarea>
+        </div>
+        <div class="comment-form-actions">
+          <span id="comment-char-counter" class="char-counter">0 / 300文字</span>
+          <button id="btn-submit-comment" class="btn-primary" type="submit">感想を投稿する</button>
+        </div>
+        <div id="comment-feedback" class="comment-feedback" aria-live="polite"></div>
+      </form>
+      <div class="comment-list-header">
+        <h3>みんなの感想</h3>
+        <button id="btn-refresh-comments" class="btn-mini" type="button">最新の情報に更新</button>
+      </div>
+      <ul id="comment-list" class="comment-list"><li class="comment-empty">読み込み中…</li></ul>
+      <div class="modal-footer"><button id="btn-close-comments" class="btn-secondary" type="button">閉じる</button></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const SHARED_API_URL = "https://script.google.com/macros/s/AKfycbxr_KjUxQizysUeF2Nj_Dh0QPo_DtRHDNFyPupp5dzIRzfCdcavm7V80mih4s1N5syn/exec";
+
+      const EMPTY = 0, BLACK = 1, WHITE = 2;
+      const ALL_COORD_LETTERS = "ABCDEFGHJKLMNOPQRST";
+
+      let SIZE = 13, CELLS = 169, TENGEN_X = 6, TENGEN_Y = 6, TENGEN = 84;
+      let COORD_LETTERS = ALL_COORD_LETTERS.slice(0, 13);
+      let STARS = [], HANDICAP_POS = {}, NEIGHBORS = [], DIAGONALS = [], TENGEN_NEIGHBORS = new Set();
+
+      function configureBoardSize(newSize) {
+        SIZE = newSize; CELLS = SIZE * SIZE;
+        TENGEN_X = (SIZE - 1) >> 1; TENGEN_Y = (SIZE - 1) >> 1;
+        TENGEN = TENGEN_Y * SIZE + TENGEN_X;
+        COORD_LETTERS = ALL_COORD_LETTERS.slice(0, SIZE);
+        if (SIZE === 9) {
+          STARS = [[2,2],[6,2],[4,4],[2,6],[6,6]];
+        } else if (SIZE === 13) {
+          STARS = [[3,3],[6,3],[9,3],[3,6],[6,6],[9,6],[3,9],[6,9],[9,9]];
+        } else {
+          STARS = [[3,3],[9,3],[15,3],[3,9],[9,9],[15,9],[3,15],[9,15],[15,15]];
+        }
+        const lo = SIZE === 9 ? 2 : 3, mid = TENGEN_X, hi = SIZE - 1 - lo;
+        HANDICAP_POS = {
+          2: [[hi,lo],[lo,hi]],
+          4: [[lo,lo],[hi,lo],[lo,hi],[hi,hi]],
+          6: [[lo,lo],[hi,lo],[lo,mid],[hi,mid],[lo,hi],[hi,hi]]
+        };
+        NEIGHBORS = Array.from({ length: CELLS }, (_, idx) => {
+          const x = idx % SIZE, y = (idx / SIZE) | 0, list = [];
+          if (x > 0) list.push(idx - 1);
+          if (x < SIZE - 1) list.push(idx + 1);
+          if (y > 0) list.push(idx - SIZE);
+          if (y < SIZE - 1) list.push(idx + SIZE);
+          return list;
+        });
+        DIAGONALS = Array.from({ length: CELLS }, (_, idx) => {
+          const x = idx % SIZE, y = (idx / SIZE) | 0, list = [];
+          if (x > 0 && y > 0) list.push(idx - SIZE - 1);
+          if (x < SIZE - 1 && y > 0) list.push(idx - SIZE + 1);
+          if (x > 0 && y < SIZE - 1) list.push(idx + SIZE - 1);
+          if (x < SIZE - 1 && y < SIZE - 1) list.push(idx + SIZE + 1);
+          return list;
+        });
+        TENGEN_NEIGHBORS = new Set(NEIGHBORS[TENGEN]);
+      }
+      configureBoardSize(13);
+
+      function idxToLabel(idx) {
+        const x = idx % SIZE, y = (idx / SIZE) | 0;
+        const coord = `${COORD_LETTERS[x]}${SIZE - y}`;
+        return idx === TENGEN ? `天元(${coord})` : coord;
+      }
+
+      function getBarCells(centerIdx, color) {
+        if (centerIdx < 0 || centerIdx >= CELLS) return null;
+        const x = centerIdx % SIZE, y = (centerIdx / SIZE) | 0;
+        if (color === BLACK) return (x <= 0 || x >= SIZE - 1) ? null : [centerIdx - 1, centerIdx, centerIdx + 1];
+        return (y <= 0 || y >= SIZE - 1) ? null : [centerIdx - SIZE, centerIdx, centerIdx + SIZE];
+      }
+
+      function getRawBarOffsets(centerIdx, color) {
+        const x = centerIdx % SIZE, y = (centerIdx / SIZE) | 0;
+        return color === BLACK ? [[x-1,y],[x,y],[x+1,y]] : [[x,y-1],[x,y],[x,y+1]];
+      }
+
+      function isValidBarCenter(board, color, centerIdx) {
+        const cells = getBarCells(centerIdx, color);
+        if (!cells) return false;
+        for (let i = 0; i < 3; i++) {
+          if (cells[i] === TENGEN || board[cells[i]] !== EMPTY) return false;
+        }
+        return true;
+      }
+
+      class SoundEngine {
+        constructor() { this.enabled = true; this.ctx = null; }
+        ensureContext() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+          return this.ctx;
+        }
+        playProvisional(isFirst) {
+          const ctx = this.ensureContext(); if (!ctx) return;
+          const t = ctx.currentTime, osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(isFirst ? 520 : 620, t);
+          osc.frequency.exponentialRampToValueAtTime(isFirst ? 340 : 420, t + 0.06);
+          gain.gain.setValueAtTime(0.14, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(t); osc.stop(t + 0.075);
+        }
+        playBlink(step) {
+          const ctx = this.ensureContext(); if (!ctx) return;
+          const t = ctx.currentTime, osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(step % 2 === 0 ? 740 : 587, t);
+          gain.gain.setValueAtTime(0.055, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.055);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(t); osc.stop(t + 0.06);
+        }
+        playConfirm(isBar = false) {
+          const ctx = this.ensureContext(); if (!ctx) return;
+          const t = ctx.currentTime, osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(isBar ? 190 : 240, t);
+          osc.frequency.exponentialRampToValueAtTime(isBar ? 60 : 75, t + (isBar ? 0.1 : 0.07));
+          gain.gain.setValueAtTime(0.3, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + (isBar ? 0.11 : 0.08));
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(t); osc.stop(t + 0.12);
+          const bufferSize = Math.floor(ctx.sampleRate * 0.025);
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
+          const noise = ctx.createBufferSource(); noise.buffer = buffer;
+          const filter = ctx.createBiquadFilter(); filter.type = "bandpass"; filter.frequency.value = isBar ? 1400 : 1800;
+          const nGain = ctx.createGain(); nGain.gain.setValueAtTime(0.22, t); nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.025);
+          noise.connect(filter).connect(nGain).connect(ctx.destination);
+          noise.start(t);
+        }
+        playCapture(count) {
+          const ctx = this.ensureContext(); if (!ctx) return;
+          const notes = count > 2 ? [523,659,784,1046] : [587,784,987];
+          notes.forEach((freq, i) => {
+            const t = ctx.currentTime + i * 0.045, osc = ctx.createOscillator(), gain = ctx.createGain();
+            osc.type = "triangle"; osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.14, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(t); osc.stop(t + 0.15);
+          });
+        }
+        playTengenVanish() {
+          const ctx = this.ensureContext(); if (!ctx) return;
+          const t = ctx.currentTime, osc1 = ctx.createOscillator(), osc2 = ctx.createOscillator(), gain = ctx.createGain();
+          osc1.type = "sine"; osc2.type = "triangle";
+          osc1.frequency.setValueAtTime(920, t); osc1.frequency.exponentialRampToValueAtTime(240, t + 0.34);
+          osc2.frequency.setValueAtTime(1380, t); osc2.frequency.exponentialRampToValueAtTime(360, t + 0.34);
+          gain.gain.setValueAtTime(0.15, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+          osc1.connect(gain); osc2.connect(gain); gain.connect(ctx.destination);
+          osc1.start(t); osc2.start(t); osc1.stop(t + 0.37); osc2.stop(t + 0.37);
+        }
+        playCancel() {
+          const ctx = this.ensureContext(); if (!ctx) return;
+          const t = ctx.currentTime, osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = "sine"; osc.frequency.setValueAtTime(360, t); osc.frequency.exponentialRampToValueAtTime(220, t + 0.08);
+          gain.gain.setValueAtTime(0.1, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(t); osc.stop(t + 0.095);
+        }
+      }
+
+      const BoardLogic = {
+        getGroup(board, startIdx) {
+          const color = board[startIdx];
+          if (color === EMPTY) return null;
+          const visited = new Uint8Array(CELLS), stones = [], liberties = new Set(), stack = [startIdx];
+          visited[startIdx] = 1;
+          let touchesTengen = false;
+          while (stack.length > 0) {
+            const curr = stack.pop();
+            stones.push(curr);
+            if (TENGEN_NEIGHBORS.has(curr)) touchesTengen = true;
+            const nbs = NEIGHBORS[curr];
+            for (let i = 0; i < nbs.length; i++) {
+              const nb = nbs[i], c = board[nb];
+              if (c === EMPTY) liberties.add(nb);
+              else if (c === color && !visited[nb]) { visited[nb] = 1; stack.push(nb); }
+            }
+          }
+          return { color, stones, liberties, libertyCount: liberties.size, touchesTengen };
+        },
+        applyConfirmedMove(board, color, pos) {
+          if (pos === TENGEN) return { outcome: "TENGEN", capturedPositions: [], capturedCount: 0, ownPrisonerLoss: 0 };
+          const opp = color === BLACK ? WHITE : BLACK;
+          board[pos] = color;
+          const capturedPositions = [], checkedOpp = new Set(), nbs = NEIGHBORS[pos];
+          for (let i = 0; i < nbs.length; i++) {
+            const nb = nbs[i];
+            if (board[nb] === opp && !checkedOpp.has(nb)) {
+              const grp = this.getGroup(board, nb);
+              for (const s of grp.stones) checkedOpp.add(s);
+              if (grp.libertyCount === 0) {
+                for (const s of grp.stones) { board[s] = EMPTY; capturedPositions.push(s); }
+              }
+            }
+          }
+          if (capturedPositions.length === 0) {
+            const ownGrp = this.getGroup(board, pos);
+            if (ownGrp.libertyCount === 0) {
+              board[pos] = EMPTY;
+              return { outcome: "SUICIDE", capturedPositions: [], capturedCount: 0, ownPrisonerLoss: 1 };
+            }
+          }
+          return { outcome: "NORMAL", capturedPositions, capturedCount: capturedPositions.length, ownPrisonerLoss: 0 };
+        },
+        applyConfirmedBar(board, color, centerIdx) {
+          const cells = getBarCells(centerIdx, color);
+          if (!cells) return { outcome: "INVALID", capturedPositions: [], capturedCount: 0, ownPrisonerLoss: 0 };
+          for (const c of cells) {
+            if (c === TENGEN || board[c] !== EMPTY) return { outcome: "INVALID", capturedPositions: [], capturedCount: 0, ownPrisonerLoss: 0 };
+          }
+          const opp = color === BLACK ? WHITE : BLACK;
+          for (const c of cells) board[c] = color;
+          const capturedPositions = [], checkedOpp = new Set();
+          for (const c of cells) {
+            for (const nb of NEIGHBORS[c]) {
+              if (board[nb] === opp && !checkedOpp.has(nb)) {
+                const grp = this.getGroup(board, nb);
+                for (const s of grp.stones) checkedOpp.add(s);
+                if (grp.libertyCount === 0) {
+                  for (const s of grp.stones) { board[s] = EMPTY; capturedPositions.push(s); }
+                }
+              }
+            }
+          }
+          if (capturedPositions.length === 0) {
+            const ownGrp = this.getGroup(board, centerIdx);
+            if (ownGrp.libertyCount === 0) {
+              for (const c of cells) board[c] = EMPTY;
+              return { outcome: "SUICIDE", capturedPositions: [], capturedCount: 0, ownPrisonerLoss: 3 };
+            }
+          }
+          return { outcome: "NORMAL", cells, capturedPositions, capturedCount: capturedPositions.length, ownPrisonerLoss: 0 };
+        },
+        estimateDeadStones(board) {
+          const deadSet = new Set(), groupMap = new Int16Array(CELLS).fill(-1), groups = [];
+          for (let i = 0; i < CELLS; i++) {
+            if (board[i] !== EMPTY && groupMap[i] === -1) {
+              const g = this.getGroup(board, i), gid = groups.length;
+              for (const s of g.stones) groupMap[s] = gid;
+              g.id = gid; g.alive = g.touchesTengen; g.eyeCount = 0; g.enclosedSpace = 0;
+              groups.push(g);
+            }
+          }
+          const emptyRegionMap = new Int16Array(CELLS).fill(-1), regions = [];
+          for (let i = 0; i < CELLS; i++) {
+            if (board[i] === EMPTY && emptyRegionMap[i] === -1) {
+              const stack = [i]; emptyRegionMap[i] = regions.length;
+              const cells = [], borderGroups = new Set(), borderColors = new Set();
+              while (stack.length > 0) {
+                const curr = stack.pop(); cells.push(curr);
+                for (const nb of NEIGHBORS[curr]) {
+                  if (board[nb] === EMPTY) {
+                    if (emptyRegionMap[nb] === -1) { emptyRegionMap[nb] = regions.length; stack.push(nb); }
+                  } else {
+                    borderColors.add(board[nb]); borderGroups.add(groupMap[nb]);
+                  }
+                }
+              }
+              regions.push({ cells, borderGroups, borderColors });
+            }
+          }
+          for (const reg of regions) {
+            if (reg.borderColors.size === 1) {
+              const sz = reg.cells.length;
+              for (const gid of reg.borderGroups) { groups[gid].eyeCount += 1; groups[gid].enclosedSpace += sz; }
+            }
+          }
+          for (const g of groups) { if (g.eyeCount >= 2 || g.enclosedSpace >= 5) g.alive = true; }
+          let changed = true;
+          while (changed) {
+            changed = false;
+            for (const reg of regions) {
+              if (reg.borderColors.size === 1) {
+                let anyAlive = false;
+                for (const gid of reg.borderGroups) if (groups[gid].alive) anyAlive = true;
+                if (anyAlive) {
+                  for (const gid of reg.borderGroups) if (!groups[gid].alive) { groups[gid].alive = true; changed = true; }
+                }
+              }
+            }
+          }
+          for (const g of groups) {
+            if (g.alive) continue;
+            if (g.libertyCount >= 4) { g.alive = true; continue; }
+            for (const lib of g.liberties) {
+              if (regions[emptyRegionMap[lib]].cells.length >= 6) { g.alive = true; break; }
+            }
+          }
+          for (const g of groups) {
+            if (g.alive || g.touchesTengen) continue;
+            let surroundedByAliveOpp = true, touchesAnyOppAlive = false;
+            for (const lib of g.liberties) {
+              for (const bgid of regions[emptyRegionMap[lib]].borderGroups) {
+                const bg = groups[bgid];
+                if (bg.color === g.color && bg.id !== g.id && bg.alive) surroundedByAliveOpp = false;
+                if (bg.color !== g.color && bg.alive) touchesAnyOppAlive = true;
+              }
+            }
+            if (surroundedByAliveOpp && touchesAnyOppAlive && g.eyeCount < 2) {
+              for (const s of g.stones) deadSet.add(s);
+            }
+          }
+          return deadSet;
+        },
+        calculateTerritoryAndScore(board, deadSet, baseCapsBlack, baseCapsWhite, komi) {
+          const cleanBoard = new Int8Array(board);
+          let deadWhiteCount = 0, deadBlackCount = 0;
+          for (const pos of deadSet) {
+            if (cleanBoard[pos] === WHITE) { deadWhiteCount++; cleanBoard[pos] = EMPTY; }
+            else if (cleanBoard[pos] === BLACK) { deadBlackCount++; cleanBoard[pos] = EMPTY; }
+          }
+          const territoryMap = new Int8Array(CELLS), visited = new Uint8Array(CELLS);
+          let blackTerritory = 0, whiteTerritory = 0;
+          for (let i = 0; i < CELLS; i++) {
+            if (cleanBoard[i] === EMPTY && !visited[i]) {
+              const stack = [i]; visited[i] = 1;
+              const region = []; let touchesBlack = false, touchesWhite = false;
+              while (stack.length > 0) {
+                const curr = stack.pop(); region.push(curr);
+                for (const nb of NEIGHBORS[curr]) {
+                  if (cleanBoard[nb] === EMPTY) {
+                    if (!visited[nb]) { visited[nb] = 1; stack.push(nb); }
+                  } else if (cleanBoard[nb] === BLACK) touchesBlack = true;
+                  else if (cleanBoard[nb] === WHITE) touchesWhite = true;
+                }
+              }
+              if (touchesBlack && !touchesWhite) { blackTerritory += region.length; for (const p of region) territoryMap[p] = BLACK; }
+              else if (touchesWhite && !touchesBlack) { whiteTerritory += region.length; for (const p of region) territoryMap[p] = WHITE; }
+            }
+          }
+          const totalCapsBlack = baseCapsBlack + deadWhiteCount, totalCapsWhite = baseCapsWhite + deadBlackCount;
+          const totalBlack = blackTerritory + totalCapsBlack, totalWhite = whiteTerritory + totalCapsWhite + komi;
+          return { territoryMap, blackTerritory, whiteTerritory, deadWhiteCount, deadBlackCount, totalCapsBlack, totalCapsWhite, komi, totalBlack, totalWhite, diff: totalBlack - totalWhite };
+        }
+      };
+
+      const AIPlayer = {
+        evaluateBadShape(simBoard, color, placedCells) {
+          let dangoCount = 0, emptyTriangleCount = 0;
+          const checkedSquares = new Set();
+          for (const p of placedCells) {
+            const px = p % SIZE, py = (p / SIZE) | 0;
+            for (let oy = py - 1; oy <= py; oy++) {
+              for (let ox = px - 1; ox <= px; ox++) {
+                if (ox < 0 || ox >= SIZE - 1 || oy < 0 || oy >= SIZE - 1) continue;
+                const key = oy * SIZE + ox;
+                if (checkedSquares.has(key)) continue;
+                checkedSquares.add(key);
+                const sq = [oy * SIZE + ox, oy * SIZE + ox + 1, (oy + 1) * SIZE + ox, (oy + 1) * SIZE + ox + 1];
+                let ownC = 0, emptyC = 0;
+                for (const c of sq) { if (simBoard[c] === color) ownC++; else if (simBoard[c] === EMPTY) emptyC++; }
+                if (ownC === 4) dangoCount++;
+                else if (ownC === 3 && emptyC === 1) emptyTriangleCount++;
+              }
+            }
+          }
+          return { dangoCount, emptyTriangleCount };
+        },
+        chooseBarMoves(board, color, difficulty, prob1) {
+          const validCenters = [];
+          for (let i = 0; i < CELLS; i++) if (isValidBarCenter(board, color, i)) validCenters.push(i);
+          if (validCenters.length < (prob1 === 100 ? 1 : 2)) return { pass: true };
+          const info = this.analyzeBoard(board), opp = 3 - color;
+          const ownAlreadyHasTengen = info.groups.some(g => g.color === color && g.touchesTengen);
+          const ownStones = [], oppStones = [];
+          for (let i = 0; i < CELLS; i++) { if (board[i] === color) ownStones.push(i); else if (board[i] === opp) oppStones.push(i); }
+          const scored = [];
+          for (const center of validCenters) {
+            const cells = getBarCells(center, color), sim = new Int8Array(board);
+            const res = BoardLogic.applyConfirmedBar(sim, color, center);
+            if (res.outcome === "SUICIDE") { scored.push({ pos: center, score: -5000 }); continue; }
+            let score = res.capturedCount > 0 ? res.capturedCount * 42 : 0;
+            const afterGrp = BoardLogic.getGroup(sim, center);
+            if (afterGrp.touchesTengen) score += ownAlreadyHasTengen ? 4 : 28;
+            if (afterGrp.libertyCount <= 1 && !afterGrp.touchesTengen) score -= 60;
+            else score += Math.min(afterGrp.libertyCount, 9) * 1.6;
+            const cx = center % SIZE, cy = (center / SIZE) | 0;
+            let nearOpp = 0;
+            for (const os of oppStones) if (Math.abs((os % SIZE) - cx) + Math.abs(((os / SIZE) | 0) - cy) <= 3) nearOpp++;
+            const shape = this.evaluateBadShape(sim, color, cells);
+            if (shape.dangoCount > 0) score -= (res.capturedCount > 0 ? 45 : 260) * shape.dangoCount;
+            if (shape.emptyTriangleCount > 0) score -= (nearOpp > 0 || res.capturedCount > 0 ? 18 : 68) * shape.emptyTriangleCount;
+            let touchingOwn = 0;
+            for (const c of cells) for (const nb of NEIGHBORS[c]) if (board[nb] === color) touchingOwn++;
+            if (touchingOwn > 0 && nearOpp === 0 && res.capturedCount === 0) score -= touchingOwn * 50;
+            if (nearOpp === 0 && res.capturedCount === 0) {
+              let repulsion = 0;
+              for (const os of ownStones) {
+                const d = Math.abs((os % SIZE) - cx) + Math.abs(((os / SIZE) | 0) - cy);
+                if (d <= 5) repulsion += 22 / (d + 0.6);
+              }
+              score -= Math.min(repulsion, 95);
+            }
+            const adjOpp = new Set();
+            for (const c of cells) for (const nb of NEIGHBORS[c]) {
+              const gid = info.groupMap[nb];
+              if (gid !== -1 && info.groups[gid].color === opp) adjOpp.add(gid);
+            }
+            for (const gid of adjOpp) {
+              const g = info.groups[gid];
+              if (!g.touchesTengen && g.libertyCount <= 3) score += (4 - g.libertyCount) * 11;
+            }
+            let minEdge = SIZE;
+            for (const c of cells) {
+              const x = c % SIZE, y = (c / SIZE) | 0;
+              minEdge = Math.min(minEdge, Math.min(x, SIZE - 1 - x), Math.min(y, SIZE - 1 - y));
+            }
+            if (minEdge === 0) score -= 38;
+            else if (minEdge === 1) score -= SIZE === 9 ? 8 : 14;
+            else if (minEdge === 2 || minEdge === 3) score += 18;
+            else score += 9;
+            if (nearOpp > 0 && touchingOwn === 0 && shape.dangoCount === 0) score += 9;
+            const jitter = difficulty === "beginner" ? 30 : (difficulty === "intermediate" ? 6 : 2.0);
+            score += (Math.random() - 0.5) * jitter;
+            scored.push({ pos: center, score });
+          }
+          scored.sort((a, b) => b.score - a.score);
+          if (scored[0].score <= -1000) return { pass: true };
+          if (prob1 === 100) return { pass: false, first: scored[0].pos };
+          const first = scored[0].pos;
+          let second = scored[1].pos;
+          if (difficulty === "advanced") {
+            const fx = first % SIZE, fy = (first / SIZE) | 0;
+            for (let i = 1; i < Math.min(scored.length, 15); i++) {
+              const c = scored[i];
+              if (c.score < scored[0].score - 18) break;
+              if (Math.abs((c.pos % SIZE) - fx) + Math.abs(((c.pos / SIZE) | 0) - fy) >= 4) { second = c.pos; break; }
+            }
+          }
+          return { pass: false, first, second };
+        },
+        chooseMoves(board, color, difficulty, turnCount, opponentPassed, prob1) {
+          const emptyCells = [];
+          for (let i = 0; i < CELLS; i++) if (board[i] === EMPTY) emptyCells.push(i);
+          if (emptyCells.length < (prob1 === 100 ? 1 : 2)) return { pass: true };
+          if (difficulty === "beginner") return this.chooseBeginner(board, color, emptyCells, prob1);
+          if (difficulty === "intermediate") return this.chooseIntermediate(board, color, emptyCells, turnCount, opponentPassed, prob1);
+          return this.chooseAdvanced(board, color, emptyCells, turnCount, opponentPassed, prob1);
+        },
+        analyzeBoard(board) {
+          const groupMap = new Int16Array(CELLS).fill(-1), groups = [];
+          for (let i = 0; i < CELLS; i++) {
+            if (board[i] !== EMPTY && groupMap[i] === -1) {
+              const g = BoardLogic.getGroup(board, i); g.id = groups.length;
+              for (const s of g.stones) groupMap[s] = g.id;
+              groups.push(g);
+            }
+          }
+          return { groupMap, groups };
+        },
+        isOwnEye(board, pos, color) {
+          for (const nb of NEIGHBORS[pos]) if (board[nb] !== color) return false;
+          let oppDiag = 0;
+          const diags = DIAGONALS[pos];
+          for (const d of diags) if (board[d] === (3 - color)) oppDiag++;
+          return diags.length < 4 ? oppDiag === 0 : oppDiag <= 1;
+        },
+        evaluatePoint(board, color, pos, info, turnCount, level) {
+          if (pos === TENGEN) return -9999;
+          const opp = 3 - color, px = pos % SIZE, py = (pos / SIZE) | 0;
+          const sim = new Int8Array(board), res = BoardLogic.applyConfirmedMove(sim, color, pos);
+          if (res.outcome === "SUICIDE") return -5000;
+          if (this.isOwnEye(board, pos, color) && res.capturedCount === 0) return -400;
+          let score = res.capturedCount > 0 ? res.capturedCount * 38 : 0;
+          const adjOwnGroups = new Set(), adjOppGroups = new Set();
+          for (const nb of NEIGHBORS[pos]) {
+            const gid = info.groupMap[nb];
+            if (gid !== -1) { if (info.groups[gid].color === color) adjOwnGroups.add(gid); else adjOppGroups.add(gid); }
+          }
+          let savedAtariStones = 0, mergesImmortal = false, hasVulnerableOwn = false;
+          for (const gid of adjOwnGroups) {
+            const g = info.groups[gid];
+            if (g.touchesTengen) mergesImmortal = true;
+            else {
+              if (g.libertyCount === 1) { savedAtariStones += g.stones.length; hasVulnerableOwn = true; }
+              else if (g.libertyCount === 2) hasVulnerableOwn = true;
+            }
+          }
+          const afterOwn = BoardLogic.getGroup(sim, pos);
+          if (savedAtariStones > 0) score += (afterOwn.libertyCount >= 2 || afterOwn.touchesTengen) ? savedAtariStones * 32 + 12 : -18;
+          if (afterOwn.touchesTengen && (hasVulnerableOwn || !mergesImmortal)) {
+            score += 24;
+            if (hasVulnerableOwn) score += 26;
+          }
+          if (afterOwn.libertyCount === 1 && !afterOwn.touchesTengen && res.capturedCount === 0) score -= 45 + afterOwn.stones.length * 6;
+          if (res.capturedCount === 0 && savedAtariStones === 0) {
+            const shape = this.evaluateBadShape(sim, color, [pos]);
+            if (shape.dangoCount > 0) score -= 55 * shape.dangoCount;
+            if (shape.emptyTriangleCount > 0 && adjOppGroups.size === 0) score -= 22 * shape.emptyTriangleCount;
+          }
+          for (const gid of adjOppGroups) {
+            const g = info.groups[gid];
+            if (g.touchesTengen) continue;
+            if (g.libertyCount === 2) score += g.stones.length * 14 + 10;
+            else if (g.libertyCount === 3) score += g.stones.length * 4 + 4;
+          }
+          const earlyLimit = Math.round(CELLS * 0.22);
+          if (TENGEN_NEIGHBORS.has(pos)) {
+            score += turnCount < earlyLimit ? 20 : 12;
+            if (adjOppGroups.size > 0) score += 10;
+          } else if (Math.abs(px - TENGEN_X) <= 1 && Math.abs(py - TENGEN_Y) <= 1) {
+            score += turnCount < earlyLimit + 5 ? 11 : 5;
+          }
+          const edgeDistX = Math.min(px, SIZE - 1 - px), edgeDistY = Math.min(py, SIZE - 1 - py);
+          if (turnCount < earlyLimit) {
+            if ((edgeDistX === 3 && edgeDistY === 3) || (edgeDistX === 2 && edgeDistY === 2)) score += 15;
+            else if ((edgeDistX === 2 && edgeDistY === 3) || (edgeDistX === 3 && edgeDistY === 2)) score += 13;
+            else if (edgeDistX === 2 || edgeDistX === 3 || edgeDistY === 2 || edgeDistY === 3) score += 6;
+            if (edgeDistX === 0 || edgeDistY === 0) score -= 8;
+          }
+          let oppAdjCount = 0, ownAdjCount = 0;
+          for (const nb of NEIGHBORS[pos]) { if (board[nb] === opp) oppAdjCount++; else if (board[nb] === color) ownAdjCount++; }
+          if (oppAdjCount >= 2 && afterOwn.libertyCount >= 2) score += 9;
+          if (ownAdjCount >= 2 && oppAdjCount >= 1) score += 8;
+          if (level === "advanced") {
+            let nearOwn = 0, nearOpp = 0;
+            for (let dy = -2; dy <= 2; dy++) {
+              for (let dx = -2; dx <= 2; dx++) {
+                const nx = px + dx, ny = py + dy;
+                if (nx >= 0 && nx < SIZE && ny >= 0 && ny < SIZE) {
+                  const c = board[ny * SIZE + nx];
+                  if (c === color) nearOwn++; else if (c === opp) nearOpp++;
+                }
+              }
+            }
+            if (nearOwn > 0 && nearOpp > 0) score += 8;
+            else if (nearOwn >= 4 && nearOpp === 0 && res.capturedCount === 0) score -= 14;
+            for (const gid of adjOppGroups) {
+              const g = info.groups[gid];
+              if (!g.touchesTengen) {
+                for (const s of g.stones) {
+                  if (Math.abs((s % SIZE) - TENGEN_X) + Math.abs(((s / SIZE) | 0) - TENGEN_Y) <= 2) { score += 10; break; }
+                }
+              }
+            }
+            score += Math.min(afterOwn.libertyCount, 5) * 1.4;
+          }
+          return score;
+        },
+        chooseBeginner(board, color, emptyCells, prob1) {
+          const info = this.analyzeBoard(board), scored = [];
+          for (const pos of emptyCells) {
+            if (pos === TENGEN) { scored.push({ pos, score: -100 + Math.random() * 15 }); continue; }
+            const base = this.evaluatePoint(board, color, pos, info, 10, "beginner");
+            scored.push({ pos, score: base * 0.45 + (Math.random() - 0.5) * 45 });
+          }
+          scored.sort((a, b) => b.score - a.score);
+          return prob1 === 100 ? { pass: false, first: scored[0].pos } : { pass: false, first: scored[0].pos, second: scored[1].pos };
+        },
+        chooseIntermediate(board, color, emptyCells, turnCount, opponentPassed, prob1) {
+          const info = this.analyzeBoard(board), scored = [];
+          for (const pos of emptyCells) {
+            if (pos === TENGEN) continue;
+            scored.push({ pos, score: this.evaluatePoint(board, color, pos, info, turnCount, "intermediate") + (Math.random() - 0.5) * 3.5 });
+          }
+          scored.sort((a, b) => b.score - a.score);
+          if (scored.length < (prob1 === 100 ? 1 : 2) || scored[0].score <= -5) return { pass: true };
+          if (opponentPassed && scored[0].score < 6) return { pass: true };
+          return prob1 === 100 ? { pass: false, first: scored[0].pos } : { pass: false, first: scored[0].pos, second: scored[1].pos };
+        },
+        chooseAdvanced(board, color, emptyCells, turnCount, opponentPassed, prob1) {
+          const info = this.analyzeBoard(board), influence = this.computeInfluenceMap(board), scored = [];
+          for (const pos of emptyCells) {
+            if (pos === TENGEN) continue;
+            let s = this.evaluatePoint(board, color, pos, info, turnCount, "advanced");
+            const infVal = influence[pos];
+            if (color === BLACK && infVal < -0.25 && infVal > -2.5) s += 5;
+            if (color === WHITE && infVal > 0.25 && infVal < 2.5) s += 5;
+            if ((color === BLACK && infVal > 3.2) || (color === WHITE && infVal < -3.2)) {
+              if (!this.hasAdjacentOpponent(board, pos, color)) s -= 25;
+            }
+            scored.push({ pos, score: s + (Math.random() - 0.5) * 1.2 });
+          }
+          scored.sort((a, b) => b.score - a.score);
+          if (scored.length === 0 || scored[0].score <= 0) return { pass: true };
+          if (opponentPassed && scored[0].score < 4.5) return { pass: true };
+          const first = scored[0].pos;
+          if (prob1 === 100) return { pass: false, first };
+          if (scored.length < 2 || scored[1].score <= 0.5) return { pass: false, first, second: TENGEN };
+          let bestSecond = scored[1].pos;
+          if (scored[0].score >= 18) {
+            let bestComboScore = scored[1].score;
+            const fx = first % SIZE, fy = (first / SIZE) | 0;
+            for (let i = 1; i < Math.min(scored.length, 18); i++) {
+              const cand = scored[i];
+              if (cand.score <= 2) continue;
+              const dist = Math.abs((cand.pos % SIZE) - fx) + Math.abs(((cand.pos / SIZE) | 0) - fy);
+              const synergy = dist === 1 ? 9 : (dist === 2 ? 6 : (dist === 3 ? 2.5 : 0));
+              if (cand.score + synergy > bestComboScore) { bestComboScore = cand.score + synergy; bestSecond = cand.pos; }
+            }
+          }
+          return { pass: false, first, second: bestSecond };
+        },
+        hasAdjacentOpponent(board, pos, color) {
+          const opp = 3 - color;
+          for (const nb of NEIGHBORS[pos]) if (board[nb] === opp) return true;
+          return false;
+        },
+        computeInfluenceMap(board) {
+          const inf = new Float32Array(CELLS);
+          for (let i = 0; i < CELLS; i++) { if (board[i] === BLACK) inf[i] = 4.0; else if (board[i] === WHITE) inf[i] = -4.0; }
+          for (let iter = 0; iter < 3; iter++) {
+            const next = new Float32Array(inf);
+            for (let i = 0; i < CELLS; i++) {
+              if (board[i] !== EMPTY) continue;
+              let sum = 0;
+              for (const nb of NEIGHBORS[i]) sum += inf[nb];
+              next[i] = inf[i] * 0.35 + (sum / NEIGHBORS[i].length) * 0.65;
+            }
+            inf.set(next);
+          }
+          return inf;
+        }
+      };
+
+      class BoardRenderer {
+        constructor(canvas) {
+          this.canvas = canvas; this.ctx = canvas.getContext("2d");
+          this.dpr = window.devicePixelRatio || 1; this.displaySize = 420;
+          this.margin = 24; this.cellSize = 30; this.effects = []; this.resize();
+        }
+        resize() {
+          const rect = this.canvas.parentElement.getBoundingClientRect();
+          const inner = Math.max(200, Math.floor(Math.min(rect.width, rect.height) - 12));
+          this.dpr = window.devicePixelRatio || 1; this.displaySize = inner;
+          this.canvas.width = Math.floor(inner * this.dpr); this.canvas.height = Math.floor(inner * this.dpr);
+          this.margin = Math.max(16, Math.min(28, inner * 0.058));
+          this.cellSize = (inner - this.margin * 2) / (SIZE - 1);
+        }
+        pixelToGrid(clientX, clientY) {
+          const rect = this.canvas.getBoundingClientRect();
+          const x = ((clientX - rect.left) / rect.width) * this.displaySize;
+          const y = ((clientY - rect.top) / rect.height) * this.displaySize;
+          const gx = Math.round((x - this.margin) / this.cellSize);
+          const gy = Math.round((y - this.margin) / this.cellSize);
+          if (gx < 0 || gx >= SIZE || gy < 0 || gy >= SIZE) return -1;
+          if (Math.hypot(x - (this.margin + gx * this.cellSize), y - (this.margin + gy * this.cellSize)) > this.cellSize * 0.54) return -1;
+          return gy * SIZE + gx;
+        }
+        gridToPixel(idx) {
+          return { x: this.margin + (idx % SIZE) * this.cellSize, y: this.margin + ((idx / SIZE) | 0) * this.cellSize };
+        }
+        addEffect(type, idx, text = "") {
+          this.effects.push({ type, idx, text, start: performance.now(), duration: 950 });
+        }
+        draw(state) {
+          const ctx = this.ctx, size = this.displaySize;
+          ctx.save(); ctx.scale(this.dpr, this.dpr);
+          const bgGrad = ctx.createLinearGradient(0, 0, size, size);
+          bgGrad.addColorStop(0, "#e5bc78"); bgGrad.addColorStop(0.5, "#dba95c"); bgGrad.addColorStop(1, "#cc9646");
+          ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, size, size);
+          ctx.strokeStyle = "rgba(130, 80, 25, 0.08)"; ctx.lineWidth = 1.1;
+          for (let i = 0; i < 16; i++) {
+            const yBase = (size / 16) * i;
+            ctx.beginPath(); ctx.moveTo(0, yBase);
+            ctx.bezierCurveTo(size * 0.3, yBase + Math.sin(i) * 7, size * 0.7, yBase - Math.cos(i) * 7, size, yBase + 3);
+            ctx.stroke();
+          }
+          ctx.fillStyle = "#5c3b12";
+          ctx.font = `600 ${Math.max(7, Math.min(12, Math.floor(this.cellSize * 0.36)))}px sans-serif`;
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          for (let i = 0; i < SIZE; i++) {
+            const p = this.margin + i * this.cellSize;
+            ctx.fillText(COORD_LETTERS[i], p, this.margin * 0.44);
+            ctx.fillText(COORD_LETTERS[i], p, size - this.margin * 0.44);
+            ctx.fillText(String(SIZE - i), this.margin * 0.44, p);
+            ctx.fillText(String(SIZE - i), size - this.margin * 0.44, p);
+          }
+          const start = this.margin, end = this.margin + (SIZE - 1) * this.cellSize;
+          ctx.strokeStyle = "#2b1c0a";
+          for (let i = 0; i < SIZE; i++) {
+            const p = this.margin + i * this.cellSize;
+            ctx.lineWidth = (i === 0 || i === SIZE - 1) ? 1.5 : 0.9;
+            ctx.beginPath(); ctx.moveTo(start, p); ctx.lineTo(end, p); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(p, start); ctx.lineTo(p, end); ctx.stroke();
+          }
+          for (const [sx, sy] of STARS) {
+            const x = this.margin + sx * this.cellSize, y = this.margin + sy * this.cellSize;
+            if (sx === TENGEN_X && sy === TENGEN_Y) this.drawTengenNoParking(ctx, x, y);
+            else { ctx.fillStyle = "#2b1c0a"; ctx.beginPath(); ctx.arc(x, y, Math.max(2.0, this.cellSize * 0.11), 0, Math.PI * 2); ctx.fill(); }
+          }
+          const barCellSet = new Set();
+          for (const bar of state.bars) for (const c of bar.cells) barCellSet.add(c);
+          const stoneRadius = this.cellSize * 0.455;
+          for (let i = 0; i < CELLS; i++) {
+            const c = state.board[i];
+            if (c !== EMPTY && !barCellSet.has(i)) {
+              const { x, y } = this.gridToPixel(i);
+              const isDead = state.deadSet && state.deadSet.has(i);
+              this.drawStone(ctx, x, y, stoneRadius, c, isDead ? 0.42 : 1.0);
+              if (isDead) this.drawDeadCross(ctx, x, y, stoneRadius);
+            }
+          }
+          for (const bar of state.bars) {
+            const center = this.gridToPixel(bar.center);
+            const isDead = state.deadSet && state.deadSet.has(bar.center);
+            this.drawSanshibo(ctx, center.x, center.y, bar.color, isDead ? 0.42 : 1.0, false);
+            if (isDead) for (const c of bar.cells) { const pt = this.gridToPixel(c); this.drawDeadCross(ctx, pt.x, pt.y, stoneRadius); }
+          }
+          if (state.territoryMap) {
+            const boxSize = this.cellSize * 0.28;
+            for (let i = 0; i < CELLS; i++) {
+              const t = state.territoryMap[i];
+              if (t !== EMPTY) {
+                const { x, y } = this.gridToPixel(i);
+                ctx.save();
+                ctx.fillStyle = t === BLACK ? "rgba(20, 20, 20, 0.82)" : "rgba(255, 255, 255, 0.9)";
+                ctx.strokeStyle = t === BLACK ? "#fff" : "#333"; ctx.lineWidth = 1;
+                ctx.fillRect(x - boxSize / 2, y - boxSize / 2, boxSize, boxSize);
+                ctx.strokeRect(x - boxSize / 2, y - boxSize / 2, boxSize, boxSize);
+                ctx.restore();
+              }
+            }
+          }
+          if (state.lastConfirmedPos >= 0 && state.board[state.lastConfirmedPos] !== EMPTY) {
+            const { x, y } = this.gridToPixel(state.lastConfirmedPos);
+            ctx.save();
+            ctx.fillStyle = "#dc2626"; ctx.beginPath(); ctx.arc(x, y, Math.max(2.6, stoneRadius * 0.24), 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.7)"; ctx.lineWidth = 0.8; ctx.stroke();
+            ctx.restore();
+          }
+          const inBarPhase = state.barsLeft[state.turn] > 0;
+          if (state.prob1 < 100) {
+            if (state.prov1 !== -1 && state.prov2 === -1) {
+              const p1 = this.gridToPixel(state.prov1);
+              if (inBarPhase) {
+                this.drawSanshibo(ctx, p1.x, p1.y, state.turn, 0.74, true, false, true);
+                this.drawProbBadge(ctx, p1.x, p1.y, stoneRadius, state.turn, `${state.prob1}%`);
+              } else {
+                this.drawProvisionalStone(ctx, p1.x, p1.y, stoneRadius, state.turn, `${state.prob1}%`, 0.72, true);
+              }
+            } else if (state.prov1 !== -1 && state.prov2 !== -1) {
+              const step = Math.floor((performance.now() - state.animStart) / 125);
+              const firstBright = step % 2 === 0;
+              const p1 = this.gridToPixel(state.prov1), p2 = this.gridToPixel(state.prov2);
+              if (inBarPhase) {
+                this.drawSanshibo(ctx, p1.x, p1.y, state.turn, firstBright ? 0.88 : 0.28, true, false, firstBright);
+                this.drawProbBadge(ctx, p1.x, p1.y, stoneRadius, state.turn, `${state.prob1}%`);
+                this.drawSanshibo(ctx, p2.x, p2.y, state.turn, firstBright ? 0.28 : 0.88, true, false, !firstBright);
+                this.drawProbBadge(ctx, p2.x, p2.y, stoneRadius, state.turn, `${state.prob2}%`);
+              } else {
+                this.drawProvisionalStone(ctx, p1.x, p1.y, stoneRadius, state.turn, `${state.prob1}%`, firstBright ? 0.88 : 0.28, firstBright);
+                this.drawProvisionalStone(ctx, p2.x, p2.y, stoneRadius, state.turn, `${state.prob2}%`, firstBright ? 0.28 : 0.88, !firstBright);
+              }
+            }
+          }
+          const activePreview = state.previewPos >= 0 ? state.previewPos : state.hoverPos;
+          const isTouchConfirmedPreview = state.previewPos >= 0;
+          if (activePreview >= 0 && (state.phase === "PLACE_1" || state.phase === "PLACE_2") && isLocalControllableTurn()) {
+            if (inBarPhase) {
+              if (activePreview !== state.prov1) {
+                const valid = isValidBarCenter(state.board, state.turn, activePreview);
+                const { x, y } = this.gridToPixel(activePreview);
+                if (valid) {
+                  this.drawSanshibo(ctx, x, y, state.turn, isTouchConfirmedPreview ? 0.78 : 0.50, true, isTouchConfirmedPreview, false);
+                  if (state.prob1 < 100) this.drawProbBadge(ctx, x, y, stoneRadius, state.turn, state.phase === "PLACE_1" ? `${state.prob1}%` : `${state.prob2}%`);
+                } else {
+                  this.drawInvalidBarPreview(ctx, activePreview, state.turn);
+                }
+              }
+            } else if (state.board[activePreview] === EMPTY && activePreview !== state.prov1) {
+              const { x, y } = this.gridToPixel(activePreview);
+              if (state.prob1 === 100) {
+                this.drawStone(ctx, x, y, stoneRadius, state.turn, isTouchConfirmedPreview ? 0.75 : 0.45);
+                if (isTouchConfirmedPreview) {
+                  ctx.save(); ctx.strokeStyle = "#16a34a"; ctx.lineWidth = 2.2;
+                  ctx.beginPath(); ctx.arc(x, y, stoneRadius + 2, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+                }
+              } else {
+                const label = state.phase === "PLACE_1" ? `${state.prob1}%` : `${state.prob2}%`;
+                this.drawProvisionalStone(ctx, x, y, stoneRadius, state.turn, label, isTouchConfirmedPreview ? 0.75 : 0.42, isTouchConfirmedPreview);
+              }
+            }
+          }
+          if (state.invalidPreviewPos >= 0 && inBarPhase) this.drawInvalidBarPreview(ctx, state.invalidPreviewPos, state.turn);
+          const now = performance.now();
+          this.effects = this.effects.filter(ef => now - ef.start < ef.duration);
+          for (const ef of this.effects) {
+            const t = (now - ef.start) / ef.duration, { x, y } = this.gridToPixel(ef.idx);
+            ctx.save();
+            const alpha = Math.max(0, 1 - t), radius = stoneRadius * (0.9 + t * 1.4);
+            ctx.strokeStyle = ef.type === "TENGEN" ? `rgba(37,99,235,${alpha})` : (ef.type === "SUICIDE" ? `rgba(220,38,38,${alpha})` : `rgba(217,119,6,${alpha})`);
+            ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.stroke();
+            if (ef.text) {
+              ctx.font = `bold ${Math.max(10, Math.floor(this.cellSize * 0.36))}px sans-serif`;
+              ctx.textAlign = "center";
+              ctx.fillStyle = ef.type === "TENGEN" ? `rgba(30,64,175,${alpha})` : `rgba(185,28,28,${alpha})`;
+              ctx.strokeStyle = `rgba(255,255,255,${alpha})`; ctx.lineWidth = 3;
+              const ty = y - stoneRadius * 0.9 - t * 18;
+              ctx.strokeText(ef.text, x, ty); ctx.fillText(ef.text, x, ty);
+            }
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+        drawProbBadge(ctx, x, y, r, color, label) {
+          if (!label) return;
+          ctx.save();
+          ctx.font = `bold ${Math.max(7.5, Math.floor(r * 0.72))}px sans-serif`;
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillStyle = color === BLACK ? "#fef08a" : "#b91c1c";
+          ctx.strokeStyle = color === BLACK ? "#000" : "#fff"; ctx.lineWidth = 2.0;
+          ctx.strokeText(label, x, y); ctx.fillText(label, x, y);
+          ctx.restore();
+        }
+        drawDeadCross(ctx, x, y, stoneRadius) {
+          ctx.save(); ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2.0;
+          const r = stoneRadius * 0.42;
+          ctx.beginPath(); ctx.moveTo(x - r, y - r); ctx.lineTo(x + r, y + r);
+          ctx.moveTo(x + r, y - r); ctx.lineTo(x - r, y + r); ctx.stroke(); ctx.restore();
+        }
+        traceSanshiboPath(ctx, d, r) {
+          const ang = 0.6981, dx = r * Math.cos(ang), dy = r * Math.sin(ang), ctrlY = 0.073 * d;
+          ctx.beginPath();
+          ctx.arc(-d, 0, r, ang, -ang, false);
+          ctx.quadraticCurveTo(-d / 2, -ctrlY, -dx, -dy);
+          ctx.arc(0, 0, r, -Math.PI + ang, -ang, false);
+          ctx.quadraticCurveTo(d / 2, -ctrlY, d - dx, -dy);
+          ctx.arc(d, 0, r, -Math.PI + ang, Math.PI - ang, false);
+          ctx.quadraticCurveTo(d / 2, ctrlY, dx, dy);
+          ctx.arc(0, 0, r, ang, Math.PI - ang, false);
+          ctx.quadraticCurveTo(-d / 2, ctrlY, -d + dx, dy);
+          ctx.closePath();
+        }
+        drawSanshibo(ctx, cx, cy, color, alpha = 1, isPreview = false, highlightRing = false, redHighlight = false) {
+          const d = this.cellSize, r = this.cellSize * 0.435, isVertical = color === WHITE;
+          ctx.save(); ctx.globalAlpha = alpha; ctx.translate(cx, cy);
+          if (isVertical) ctx.rotate(Math.PI / 2);
+          if (!isPreview) {
+            ctx.save(); ctx.translate(isVertical ? r * 0.12 : r * 0.08, isVertical ? -r * 0.08 : r * 0.12);
+            this.traceSanshiboPath(ctx, d, r); ctx.fillStyle = "rgba(0,0,0,0.28)"; ctx.fill(); ctx.restore();
+          }
+          this.traceSanshiboPath(ctx, d, r);
+          if (color === BLACK) {
+            const bg = ctx.createLinearGradient(0, -r, 0, r);
+            bg.addColorStop(0, "#3b3b3b"); bg.addColorStop(0.45, "#191919"); bg.addColorStop(1, "#090909");
+            ctx.fillStyle = bg; ctx.fill();
+            ctx.save(); ctx.clip();
+            ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = Math.max(1.5, r * 0.2); ctx.lineCap = "round";
+            ctx.beginPath(); ctx.moveTo(-d - r * 0.35, -r * 0.25);
+            ctx.quadraticCurveTo(-d, -r * 0.65, -d / 2, -r * 0.22);
+            ctx.quadraticCurveTo(0, -r * 0.65, d / 2, -r * 0.22);
+            ctx.quadraticCurveTo(d, -r * 0.65, d + r * 0.35, -r * 0.25);
+            ctx.stroke(); ctx.restore();
+            this.traceSanshiboPath(ctx, d, r);
+            ctx.strokeStyle = redHighlight ? "#ef4444" : (highlightRing ? "#16a34a" : (isPreview ? "#fbbf24" : "#050505"));
+            ctx.lineWidth = (redHighlight || highlightRing) ? 2.4 : (isPreview ? 1.5 : 1.0);
+            if (isPreview && !redHighlight && !highlightRing) ctx.setLineDash([4, 3]);
+            ctx.stroke(); ctx.setLineDash([]);
+          } else {
+            const bg = ctx.createLinearGradient(-r, 0, r, 0);
+            bg.addColorStop(0, "#ffffff"); bg.addColorStop(0.55, "#f3efe6"); bg.addColorStop(1, "#d5cebe");
+            ctx.fillStyle = bg; ctx.fill();
+            ctx.save(); ctx.clip();
+            ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = Math.max(1.5, r * 0.22); ctx.lineCap = "round";
+            ctx.beginPath(); ctx.moveTo(-d - r * 0.3, -r * 0.28);
+            ctx.quadraticCurveTo(-d, -r * 0.62, -d / 2, -r * 0.22);
+            ctx.quadraticCurveTo(0, -r * 0.62, d / 2, -r * 0.22);
+            ctx.quadraticCurveTo(d, -r * 0.62, d + r * 0.3, -r * 0.28);
+            ctx.stroke(); ctx.restore();
+            this.traceSanshiboPath(ctx, d, r);
+            ctx.strokeStyle = redHighlight ? "#ef4444" : (highlightRing ? "#16a34a" : (isPreview ? "#2563eb" : "#9c9586"));
+            ctx.lineWidth = (redHighlight || highlightRing) ? 2.4 : (isPreview ? 1.5 : 1.1);
+            if (isPreview && !redHighlight && !highlightRing) ctx.setLineDash([4, 3]);
+            ctx.stroke(); ctx.setLineDash([]);
+          }
+          ctx.restore();
+        }
+        drawInvalidBarPreview(ctx, centerIdx, color) {
+          const pts = getRawBarOffsets(centerIdx, color), r = this.cellSize * 0.38;
+          ctx.save();
+          for (const [gx, gy] of pts) {
+            const px = this.margin + gx * this.cellSize, py = this.margin + gy * this.cellSize;
+            ctx.fillStyle = "rgba(220,38,38,0.28)"; ctx.strokeStyle = "rgba(220,38,38,0.88)"; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            const xr = r * 0.45;
+            ctx.beginPath(); ctx.moveTo(px - xr, py - xr); ctx.lineTo(px + xr, py + xr);
+            ctx.moveTo(px + xr, py - xr); ctx.lineTo(px - xr, py + xr); ctx.stroke();
+          }
+          ctx.restore();
+        }
+        drawTengenNoParking(ctx, x, y) {
+          const r = this.cellSize * 0.42;
+          ctx.save();
+          ctx.fillStyle = "#1d4ed8"; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+          const xr = r * 0.68;
+          ctx.strokeStyle = "#ef4444"; ctx.lineWidth = Math.max(1.8, r * 0.25); ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(x - xr, y - xr); ctx.lineTo(x + xr, y + xr);
+          ctx.moveTo(x + xr, y - xr); ctx.lineTo(x - xr, y + xr); ctx.stroke();
+          ctx.strokeStyle = "#dc2626"; ctx.lineWidth = Math.max(1.8, r * 0.22);
+          ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        }
+        drawStone(ctx, x, y, r, color, alpha = 1) {
+          ctx.save(); ctx.globalAlpha = alpha;
+          ctx.fillStyle = "rgba(0,0,0,0.28)"; ctx.beginPath(); ctx.arc(x + r * 0.1, y + r * 0.12, r, 0, Math.PI * 2); ctx.fill();
+          const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
+          if (color === BLACK) {
+            g.addColorStop(0, "#555"); g.addColorStop(0.35, "#222"); g.addColorStop(1, "#0a0a0a");
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+          } else {
+            g.addColorStop(0, "#ffffff"); g.addColorStop(0.7, "#f0ece1"); g.addColorStop(1, "#cbc4b4");
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "#9c9586"; ctx.lineWidth = 0.8; ctx.stroke();
+          }
+          ctx.restore();
+        }
+        drawProvisionalStone(ctx, x, y, r, color, label, alpha, highlight) {
+          this.drawStone(ctx, x, y, r, color, alpha);
+          ctx.save();
+          ctx.strokeStyle = highlight ? "#ef4444" : (color === BLACK ? "#fbbf24" : "#2563eb");
+          ctx.lineWidth = highlight ? 2.0 : 1.4;
+          ctx.setLineDash(highlight ? [] : [4, 3]);
+          ctx.beginPath(); ctx.arc(x, y, r + 1.1, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([]);
+          this.drawProbBadge(ctx, x, y, r, color, label);
+          ctx.restore();
+        }
+      }
+
+      const OnlineManager = {
+        getClientToken() {
+          try {
+            let tok = sessionStorage.getItem("sanshibo_client_token_v1");
+            if (!tok) {
+              tok = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+              sessionStorage.setItem("sanshibo_client_token_v1", tok);
+            }
+            return tok;
+          } catch (_) {
+            if (!this._memToken) this._memToken = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+            return this._memToken;
+          }
+        },
+        translateServerError(msg) {
+          if (msg === "不明なリクエストです。") {
+            return "共有サーバー（Google Apps Script）が旧バージョンのため、ネット対戦用の最新GASコードに更新して「新バージョン」として再デプロイしてください。";
+          }
+          return msg || "通信に失敗しました。";
+        },
+        async postApi(payload) {
+          if (!SHARED_API_URL || !SHARED_API_URL.trim()) throw new Error("共有サーバーURL（SHARED_API_URL）が設定されていません。");
+          const res = await fetch(SHARED_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error(`サーバーエラー (HTTP ${res.status})`);
+          const data = await res.json();
+          if (!data || !data.ok) throw new Error(this.translateServerError(data && data.error));
+          return data;
+        },
+        async createRoom(roomId, playerName, config) {
+          return this.postApi({
+            action: "create_room",
+            roomId: (roomId || "").trim(),
+            playerName: (playerName || "").trim(),
+            clientToken: this.getClientToken(),
+            config: {
+              boardSize: config.boardSize,
+              barCount: config.barCount,
+              prob1: config.prob1,
+              handicapColor: config.handicapColor,
+              handicapCount: config.handicapCount
+            }
+          });
+        },
+        async joinRoom(roomId, playerName) {
+          return this.postApi({
+            action: "join_room",
+            roomId: (roomId || "").trim(),
+            playerName: (playerName || "").trim(),
+            clientToken: this.getClientToken()
+          });
+        },
+        async fetchRoomState(roomId) {
+          if (!SHARED_API_URL || !SHARED_API_URL.trim()) throw new Error("SHARED_API_URL未設定");
+          const sep = SHARED_API_URL.includes("?") ? "&" : "?";
+          const res = await fetch(`${SHARED_API_URL}${sep}action=room_state&roomId=${encodeURIComponent(roomId)}&t=${Date.now()}`, { method: "GET" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (!data || !data.ok || !data.room) throw new Error(this.translateServerError(data && data.error));
+          return data.room;
+        },
+        async pushMove(roomId, move) {
+          let lastErr = null;
+          for (let attempt = 0; attempt < 3; attempt++) {
+            try {
+              return await this.postApi({ action: "push_move", roomId, clientToken: this.getClientToken(), move });
+            } catch (err) {
+              lastErr = err;
+              if (attempt < 2) await new Promise(r => setTimeout(r, 700));
+            }
+          }
+          throw lastErr;
+        }
+      };
+
+      const STORAGE_KEYS = {
+        PLAYED_FLAG: "sanshibo_has_played_v1",
+        COUNTED_FLAG: "sanshibo_player_counted_v1",
+        LOCAL_COUNT: "sanshibo_local_player_count_v1",
+        LOCAL_COMMENTS: "sanshibo_local_comments_v1",
+        LAST_NAME: "sanshibo_last_nickname_v1"
+      };
+
+      const CommunityManager = {
+        playerCount: 0, comments: [], hasPlayed: false, alreadyCounted: false,
+        isSharedMode: Boolean(SHARED_API_URL && SHARED_API_URL.trim()), lastPostTime: 0, isSubmitting: false,
+        safeGet(key, fallback = null) { try { const v = localStorage.getItem(key); return v !== null ? v : fallback; } catch (_) { return fallback; } },
+        safeSet(key, value) { try { localStorage.setItem(key, value); } catch (_) {} },
+        init() {
+          this.hasPlayed = this.safeGet(STORAGE_KEYS.PLAYED_FLAG) === "1";
+          this.alreadyCounted = this.safeGet(STORAGE_KEYS.COUNTED_FLAG) === "1";
+          const savedName = this.safeGet(STORAGE_KEYS.LAST_NAME, "");
+          if (savedName) {
+            document.getElementById("comment-name").value = savedName;
+            document.getElementById("online-player-name").value = savedName;
+          }
+          this.updateModePill(); this.updateFormAvailability(); this.fetchCommunityData();
+        },
+        updateModePill() {
+          const pill = document.getElementById("community-mode-pill");
+          if (this.isSharedMode) { pill.textContent = "全員共有モード（オンライン）"; pill.classList.remove("local"); }
+          else { pill.textContent = "ローカル保存モード（単体テスト用）"; pill.classList.add("local"); }
+        },
+        updateCountUI() {
+          const c = String(this.playerCount);
+          document.getElementById("player-count-badge").textContent = `プレイ人数: ${c}人`;
+          document.getElementById("modal-player-count").textContent = c;
+          document.getElementById("comment-count-badge").textContent = String(this.comments.length);
+          document.getElementById("modal-comment-count").textContent = String(this.comments.length);
+        },
+        updateFormAvailability() {
+          const lockedNotice = document.getElementById("comment-locked-notice");
+          const nameInput = document.getElementById("comment-name");
+          const msgInput = document.getElementById("comment-message");
+          const submitBtn = document.getElementById("btn-submit-comment");
+          if (this.hasPlayed) {
+            lockedNotice.style.display = "none"; nameInput.disabled = false; msgInput.disabled = false; submitBtn.disabled = this.isSubmitting;
+          } else {
+            lockedNotice.style.display = "block"; nameInput.disabled = true; msgInput.disabled = true; submitBtn.disabled = true;
+          }
+        },
+        loadLocalState() {
+          const rawCount = parseInt(this.safeGet(STORAGE_KEYS.LOCAL_COUNT, "0"), 10);
+          this.playerCount = Number.isFinite(rawCount) && rawCount >= 0 ? rawCount : 0;
+          try {
+            const parsed = JSON.parse(this.safeGet(STORAGE_KEYS.LOCAL_COMMENTS, "[]"));
+            this.comments = Array.isArray(parsed) ? parsed : [];
+          } catch (_) { this.comments = []; }
+        },
+        saveLocalState() {
+          this.safeSet(STORAGE_KEYS.LOCAL_COUNT, String(this.playerCount));
+          this.safeSet(STORAGE_KEYS.LOCAL_COMMENTS, JSON.stringify(this.comments.slice(0, 100)));
+        },
+        async fetchCommunityData() {
+          if (!this.isSharedMode) { this.loadLocalState(); this.updateCountUI(); this.renderComments(); return; }
+          try {
+            const sep = SHARED_API_URL.includes("?") ? "&" : "?";
+            const res = await fetch(`${SHARED_API_URL}${sep}action=list&t=${Date.now()}`, { method: "GET" });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            if (data && data.ok) {
+              this.playerCount = Number(data.playerCount) || 0;
+              this.comments = Array.isArray(data.comments) ? data.comments : [];
+              this.updateCountUI(); this.renderComments();
+            }
+          } catch (err) {
+            console.warn("共有データの取得に失敗:", err);
+            this.loadLocalState(); this.updateCountUI(); this.renderComments();
+          }
+        },
+        async markAsPlayed() {
+          if (!this.hasPlayed) { this.hasPlayed = true; this.safeSet(STORAGE_KEYS.PLAYED_FLAG, "1"); this.updateFormAvailability(); }
+          if (this.alreadyCounted) return;
+          this.alreadyCounted = true; this.safeSet(STORAGE_KEYS.COUNTED_FLAG, "1");
+          if (!this.isSharedMode) { this.loadLocalState(); this.playerCount += 1; this.saveLocalState(); this.updateCountUI(); return; }
+          try {
+            const res = await fetch(SHARED_API_URL, {
+              method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({ action: "join" })
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            if (data && data.ok && typeof data.playerCount === "number") { this.playerCount = data.playerCount; this.updateCountUI(); }
+          } catch (err) { console.warn("プレイ人数の送信に失敗:", err); }
+        },
+        getCurrentMetaSummary() {
+          let modeLabel = "人間対人間";
+          if (state.mode === "cpu") modeLabel = `CPU(${DIFF_LABELS[state.difficulty]})`;
+          else if (state.mode === "online") modeLabel = "ネット対戦";
+          const probLabel = state.prob1 === 100 ? "100%確定" : `${state.prob1}%/${state.prob2}%`;
+          return `${state.boardSize}路盤・三連石${state.barsPerPlayer}本・${modeLabel}・${probLabel}`;
+        },
+        async submitComment(nameRaw, messageRaw) {
+          const feedback = document.getElementById("comment-feedback");
+          if (!this.hasPlayed) { feedback.textContent = "1手以上プレイしてから投稿してください。"; feedback.className = "comment-feedback err"; return; }
+          const now = Date.now();
+          if (now - this.lastPostTime < 8000) { feedback.textContent = "連続投稿はできません。数秒おいて再度お試しください。"; feedback.className = "comment-feedback err"; return; }
+          const name = (nameRaw || "").trim().slice(0, 20) || "名無しの棋士";
+          const message = (messageRaw || "").trim().slice(0, 300);
+          if (!message) { feedback.textContent = "感想を入力してください。"; feedback.className = "comment-feedback err"; return; }
+          const meta = this.getCurrentMetaSummary();
+          this.safeSet(STORAGE_KEYS.LAST_NAME, name === "名無しの棋士" ? "" : name);
+          this.isSubmitting = true; this.updateFormAvailability();
+          feedback.textContent = "送信中…"; feedback.className = "comment-feedback";
+          try {
+            if (!this.isSharedMode) {
+              this.loadLocalState();
+              this.comments.unshift({ id: `${now}-${Math.random().toString(36).slice(2,7)}`, name, meta, message, createdAt: new Date(now).toISOString() });
+              this.saveLocalState(); this.lastPostTime = now;
+              document.getElementById("comment-message").value = "";
+              document.getElementById("comment-char-counter").textContent = "0 / 300文字";
+              feedback.textContent = "感想を投稿しました！"; feedback.className = "comment-feedback ok";
+              this.updateCountUI(); this.renderComments(); return;
+            }
+            const res = await fetch(SHARED_API_URL, {
+              method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({ action: "post", name, meta, message })
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            if (!data || !data.ok) throw new Error((data && data.error) || "投稿に失敗しました");
+            if (Array.isArray(data.comments)) this.comments = data.comments;
+            if (typeof data.playerCount === "number") this.playerCount = data.playerCount;
+            this.lastPostTime = now;
+            document.getElementById("comment-message").value = "";
+            document.getElementById("comment-char-counter").textContent = "0 / 300文字";
+            feedback.textContent = "感想を投稿しました！みんなが読めるように公開されました。";
+            feedback.className = "comment-feedback ok";
+            this.updateCountUI(); this.renderComments();
+          } catch (err) {
+            feedback.textContent = `投稿に失敗しました: ${err.message}`;
+            feedback.className = "comment-feedback err";
+          } finally { this.isSubmitting = false; this.updateFormAvailability(); }
+        },
+        formatDate(isoStr) {
+          if (!isoStr) return "";
+          const d = new Date(isoStr);
+          if (Number.isNaN(d.getTime())) return String(isoStr);
+          return `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,"0")}/${String(d.getDate()).padStart(2,"0")} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+        },
+        renderComments() {
+          const listEl = document.getElementById("comment-list");
+          listEl.innerHTML = "";
+          if (!this.comments || this.comments.length === 0) {
+            const emptyLi = document.createElement("li");
+            emptyLi.className = "comment-empty";
+            emptyLi.textContent = "まだ感想がありません。プレイした感想をぜひ書いてみてください！";
+            listEl.appendChild(emptyLi); return;
+          }
+          for (const item of this.comments) {
+            const li = document.createElement("li"); li.className = "comment-item";
+            const head = document.createElement("div"); head.className = "comment-item-head";
+            const author = document.createElement("span"); author.className = "comment-author"; author.textContent = item.name || "名無しの棋士";
+            head.appendChild(author);
+            if (item.meta) { const tag = document.createElement("span"); tag.className = "comment-tag"; tag.textContent = item.meta; head.appendChild(tag); }
+            const date = document.createElement("span"); date.className = "comment-date"; date.textContent = this.formatDate(item.createdAt);
+            head.appendChild(date);
+            const body = document.createElement("p"); body.className = "comment-body"; body.textContent = item.message || "";
+            li.appendChild(head); li.appendChild(body); listEl.appendChild(li);
+          }
+        }
+      };
+
+      const DIFF_LABELS = { beginner: "初級", intermediate: "中級", advanced: "上級" };
+      const sound = new SoundEngine();
+      const canvas = document.getElementById("go-board");
+      const renderer = new BoardRenderer(canvas);
+
+      const state = {
+        sessionId: 0, mode: "cpu", humanColor: BLACK,
+        myOnlineColor: BLACK, onlineRoomId: "", onlineHostName: "黒プレイヤー", onlineGuestName: "",
+        onlineGuestJoined: false, onlineMoveSeq: 0, onlinePollInFlight: false,
+        difficulty: "intermediate", boardSize: 13, prob1: 60, prob2: 40,
+        handicapColor: EMPTY, handicapCount: 0, komi: 6.5,
+        board: new Int8Array(CELLS), bars: [], barsPerPlayer: 3, barsLeft: { [BLACK]: 3, [WHITE]: 3 }, nextBarId: 1,
+        turn: BLACK, phase: "IDLE", turnCount: 0, consecutivePasses: 0, capsBlack: 0, capsWhite: 0,
+        prov1: -1, prov2: -1, animStart: 0, lastConfirmedPos: -1, hoverPos: -1, previewPos: -1, invalidPreviewPos: -1, subNotice: "",
+        humanUndoStack: [], deadSet: null, territoryMap: null, lastScoreData: null
+      };
+
+      let lastInputType = "mouse", animFrameId = null, pendingTimer = null, onlinePollTimer = null;
+
+      const elHeaderBadge = document.getElementById("header-badge");
+      const elBoardHint = document.getElementById("board-hint");
+      const elLogProbLabel = document.getElementById("log-prob-label");
+      const elStatusStone = document.getElementById("status-stone");
+      const elStatusText = document.getElementById("status-text");
+      const elStatusSub = document.getElementById("status-sub");
+      const elCardBlack = document.getElementById("card-black");
+      const elCardWhite = document.getElementById("card-white");
+      const elRoleBlack = document.getElementById("role-black");
+      const elRoleWhite = document.getElementById("role-white");
+      const elCapBlack = document.getElementById("cap-black");
+      const elCapWhite = document.getElementById("cap-white");
+      const elBarBlack = document.getElementById("bar-black");
+      const elBarWhite = document.getElementById("bar-white");
+      const elMetaKomi = document.getElementById("meta-komi");
+      const elMetaDiff = document.getElementById("meta-difficulty");
+      const elMetaTurn = document.getElementById("meta-turn");
+      const elLogList = document.getElementById("log-list");
+      const elAdjustBar = document.getElementById("adjust-bar");
+
+      const elOnlineBar = document.getElementById("online-bar");
+      const elOnlineRoomPill = document.getElementById("online-room-pill");
+      const elOnlineRolePill = document.getElementById("online-role-pill");
+      const elOnlineConnText = document.getElementById("online-conn-text");
+      const btnCopyRoom = document.getElementById("btn-copy-room");
+      const btnCopyInvite = document.getElementById("btn-copy-invite");
+
+      const btnConfirmTouch = document.getElementById("btn-confirm-touch");
+      const btnCancelFirst = document.getElementById("btn-cancel-first");
+      const btnUndo = document.getElementById("btn-undo");
+      const btnPass = document.getElementById("btn-pass");
+      const btnResign = document.getElementById("btn-resign");
+      const btnSound = document.getElementById("btn-sound");
+      const btnRules = document.getElementById("btn-rules");
+      const btnRestart = document.getElementById("btn-restart");
+      const btnFinishAdjust = document.getElementById("btn-finish-adjust");
+      const btnComments = document.getElementById("btn-comments");
+
+      const modalSettings = document.getElementById("settings-modal");
+      const modalRules = document.getElementById("rules-modal");
+      const modalResult = document.getElementById("result-modal");
+      const modalComments = document.getElementById("comments-modal");
+      const settingsForm = document.getElementById("settings-form");
+      const btnCloseSettings = document.getElementById("btn-close-settings");
+      const elOpponentSelect = document.getElementById("opponent-select");
+      const elSizeSelect = document.getElementById("size-select");
+      const elBarCountSelect = document.getElementById("bar-count-select");
+      const elProbSelect = document.getElementById("prob-select");
+      const elHandicapSelect = document.getElementById("handicap-select");
+      const elOnlineSetupBox = document.getElementById("online-setup-box");
+      const elOnlineRoomId = document.getElementById("online-room-id");
+      const elOnlinePlayerName = document.getElementById("online-player-name");
+      const elOnlineSetupNote = document.getElementById("online-setup-note");
+      const elOnlineSetupError = document.getElementById("online-setup-error");
+      const elSettingsNoteText = document.getElementById("settings-note-text");
+      const btnSubmitSettings = document.getElementById("btn-submit-settings");
+
+      function isCpuTurn() { return state.mode === "cpu" && state.turn !== state.humanColor; }
+      function isRemoteTurn() { return state.mode === "online" && state.turn !== state.myOnlineColor; }
+      function isLocalControllableTurn() {
+        if (state.mode === "cpu") return state.turn === state.humanColor;
+        if (state.mode === "online") return state.onlineGuestJoined && state.turn === state.myOnlineColor;
+        return true;
+      }
+
+      function clearOnlinePoll() { if (onlinePollTimer) { clearTimeout(onlinePollTimer); onlinePollTimer = null; } }
+      function clearAsync() {
+        if (pendingTimer) { clearTimeout(pendingTimer); pendingTimer = null; }
+        if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
+        clearOnlinePoll();
+      }
+
+      function addLog(text, highlight = false) {
+        const li = document.createElement("li"); li.textContent = text;
+        if (highlight) li.className = "highlight";
+        elLogList.prepend(li);
+        while (elLogList.children.length > 50) elLogList.removeChild(elLogList.lastChild);
+      }
+
+      function pushHumanUndoSnapshot() {
+        if (state.mode !== "cpu" || state.turn !== state.humanColor) return;
+        state.humanUndoStack.push({
+          board: new Int8Array(state.board),
+          bars: state.bars.map(b => ({ ...b, cells: [...b.cells] })),
+          barsLeft: { [BLACK]: state.barsLeft[BLACK], [WHITE]: state.barsLeft[WHITE] },
+          turn: state.turn, turnCount: state.turnCount, consecutivePasses: state.consecutivePasses,
+          capsBlack: state.capsBlack, capsWhite: state.capsWhite, lastConfirmedPos: state.lastConfirmedPos
+        });
+      }
+
+      function executeUndoTwoMoves() {
+        if (state.mode !== "cpu" || state.humanUndoStack.length === 0) return;
+        if (state.phase === "ANIMATING" || state.phase === "CPU_THINKING" || state.phase === "SCORING_ADJUST") return;
+        clearAsync();
+        const snap = state.humanUndoStack.pop();
+        state.board = new Int8Array(snap.board);
+        state.bars = snap.bars.map(b => ({ ...b, cells: [...b.cells] }));
+        state.barsLeft = { ...snap.barsLeft };
+        state.turn = snap.turn; state.turnCount = snap.turnCount; state.consecutivePasses = snap.consecutivePasses;
+        state.capsBlack = snap.capsBlack; state.capsWhite = snap.capsWhite; state.lastConfirmedPos = snap.lastConfirmedPos;
+        state.prov1 = -1; state.prov2 = -1; state.previewPos = -1; state.invalidPreviewPos = -1;
+        state.deadSet = null; state.territoryMap = null;
+        state.subNotice = "待った：直前の自分とCPUの2手分を巻き戻しました";
+        sound.playCancel();
+        addLog("↺ 待った（直前の2手分を巻き戻し）", true);
+        beginTurn();
+      }
+
+      function pruneCapturedBars() {
+        state.bars = state.bars.filter(bar => bar.cells.every(c => state.board[c] !== EMPTY));
+      }
+
+      function startNewGame(config) {
+        clearAsync();
+        state.sessionId++;
+        state.mode = config.mode;
+        state.humanColor = BLACK;
+        state.myOnlineColor = config.myOnlineColor || BLACK;
+        state.onlineRoomId = config.roomId || "";
+        state.onlineHostName = config.hostName || "黒プレイヤー";
+        state.onlineGuestName = config.guestName || "";
+        state.onlineGuestJoined = Boolean(config.guestJoined);
+        state.onlineMoveSeq = 0;
+        state.onlinePollInFlight = false;
+
+        state.difficulty = config.difficulty || "intermediate";
+        state.boardSize = config.boardSize;
+        state.prob1 = config.prob1;
+        state.prob2 = 100 - config.prob1;
+        state.handicapColor = config.handicapColor;
+        state.handicapCount = config.handicapCount;
+        state.komi = config.handicapCount === 0 ? 6.5 : 0;
+
+        configureBoardSize(config.boardSize);
+
+        const parsedBarCount = Number.isFinite(config.barCount) ? config.barCount : 3;
+        state.barsPerPlayer = Math.max(0, Math.min(6, parsedBarCount));
+        state.barsLeft = { [BLACK]: state.barsPerPlayer, [WHITE]: state.barsPerPlayer };
+        state.bars = []; state.nextBarId = 1; state.humanUndoStack = [];
+        state.board = new Int8Array(CELLS);
+
+        if (config.handicapCount > 0 && HANDICAP_POS[config.handicapCount]) {
+          for (const [hx, hy] of HANDICAP_POS[config.handicapCount]) {
+            const idx = hy * SIZE + hx;
+            if (idx !== TENGEN) state.board[idx] = config.handicapColor;
+          }
+          state.turn = config.handicapColor === BLACK ? WHITE : BLACK;
+        } else {
+          state.turn = BLACK;
+        }
+
+        state.turnCount = 0; state.consecutivePasses = 0; state.capsBlack = 0; state.capsWhite = 0;
+        state.prov1 = -1; state.prov2 = -1; state.lastConfirmedPos = -1;
+        state.hoverPos = -1; state.previewPos = -1; state.invalidPreviewPos = -1;
+        state.subNotice = ""; state.deadSet = null; state.territoryMap = null; state.lastScoreData = null;
+
+        elLogList.innerHTML = "";
+        elAdjustBar.classList.remove("active");
+        modalResult.classList.remove("open");
+
+        const probBadge = state.prob1 === 100 ? "100%確定" : `${state.prob1}%/${state.prob2}%`;
+        const barBadge = state.barsPerPlayer === 0 ? "三連石なし" : `三連石${state.barsPerPlayer}本`;
+        elHeaderBadge.textContent = `${SIZE}路盤・${barBadge}・${probBadge}`;
+        elLogProbLabel.textContent = `${state.prob1}% / ${state.prob2}%`;
+        document.getElementById("comment-meta-preview").textContent = `対局設定: ${CommunityManager.getCurrentMetaSummary()}`;
+        updateBoardHint();
+
+        if (state.mode === "online") {
+          elOnlineBar.classList.add("active");
+          btnCopyInvite.style.display = window.location.protocol.startsWith("http") ? "inline-block" : "none";
+        } else {
+          elOnlineBar.classList.remove("active");
+        }
+
+        renderer.resize();
+
+        let hText = "置き石なし（互先・コミ6.5目）";
+        if (config.handicapCount > 0) hText = `${config.handicapColor === BLACK ? "黒石" : "白石"} ${config.handicapCount}子局（コミ0目）`;
+        const pText = state.prob1 === 100 ? "100%・0%（通常着手）" : `${state.prob1}%・${state.prob2}%`;
+        const barDesc = state.barsPerPlayer === 0 ? "三連石なし（通常石のみ）" : `三連石各${state.barsPerPlayer}本`;
+        let modeDesc = "人間対人間";
+        if (state.mode === "cpu") modeDesc = `CPU(${DIFF_LABELS[state.difficulty]})`;
+        else if (state.mode === "online") modeDesc = `ネット対戦(ルーム:${state.onlineRoomId})`;
+        addLog(`対局開始：${SIZE}路盤 / ${barDesc} / ${pText} / ${modeDesc} / ${hText}`);
+
+        if (state.mode === "online" && Array.isArray(config.initialMoves) && config.initialMoves.length > 0) {
+          for (const m of config.initialMoves) {
+            applyMoveInstant(m, true);
+            state.onlineMoveSeq = m.seq;
+          }
+          addLog(`↺ 対局状況を復元しました（${state.onlineMoveSeq}手目まで同期済）`, true);
+        }
+
+        if (state.phase !== "GAME_OVER") beginTurn();
+        else { updateUI(); renderer.draw(state); }
+      }
+
+      function updateBoardHint() {
+        if (state.barsLeft[BLACK] > 0 || state.barsLeft[WHITE] > 0) {
+          elBoardHint.textContent = state.prob1 === 100
+            ? `序盤は三連石（黒横・白縦・各${state.barsPerPlayer}本）を配置。盤外・石・天元には重なりません。`
+            : `三連石（黒横・白縦・各${state.barsPerPlayer}本）も1つの石として2か所仮置き（${state.prob1}% / ${state.prob2}%）→抽選確定します。`;
+        } else if (state.prob1 === 100) {
+          elBoardHint.textContent = "通常石フェーズ：交互に1手ずつ着手（100%・0%）。天元に置くと即消滅し、隣接石は絶対に取られません。";
+        } else {
+          elBoardHint.textContent = `通常石フェーズ：2か所仮置き（${state.prob1}% / ${state.prob2}%）→ 点滅抽選で確定。天元に置くと即消滅します。`;
+        }
+      }
+
+      function countValidBarCenters(board, color) {
+        let count = 0;
+        for (let i = 0; i < CELLS; i++) if (isValidBarCenter(board, color, i)) count++;
+        return count;
+      }
+
+      function beginTurn() {
+        if (state.phase === "GAME_OVER" || state.phase === "SCORING_ADJUST") return;
+        state.prov1 = -1; state.prov2 = -1; state.previewPos = -1; state.invalidPreviewPos = -1;
+        updateBoardHint();
+
+        if (state.mode === "online" && !state.onlineGuestJoined) {
+          state.phase = "WAITING_OPPONENT";
+          updateUI(); drawLoop();
+          scheduleOnlinePoll(state.sessionId, 1500);
+          return;
+        }
+
+        const inBarPhase = state.barsLeft[state.turn] > 0;
+        const minNeeded = state.prob1 === 100 ? 1 : 2;
+        let availableCount = 0;
+        if (inBarPhase) availableCount = countValidBarCenters(state.board, state.turn);
+        else for (let i = 0; i < CELLS; i++) if (state.board[i] === EMPTY) availableCount++;
+
+        if (isCpuTurn()) {
+          state.phase = "CPU_THINKING";
+          updateUI(); drawLoop();
+          const sid = state.sessionId;
+          pendingTimer = setTimeout(() => { if (sid === state.sessionId) runCpuTurn(sid); }, 400);
+        } else if (isRemoteTurn()) {
+          state.phase = "REMOTE_WAITING";
+          updateUI(); drawLoop();
+          scheduleOnlinePoll(state.sessionId, 1400);
+        } else {
+          clearOnlinePoll();
+          state.phase = "PLACE_1";
+          if (availableCount < minNeeded) state.subNotice = "配置可能な場所が不足しているため、パスを選択してください。";
+          updateUI(); drawLoop();
+        }
+      }
+
+      function scheduleOnlinePoll(sid, delayMs = 1500) {
+        clearOnlinePoll();
+        if (state.mode !== "online") return;
+        onlinePollTimer = setTimeout(() => pollOnlineRoom(sid), delayMs);
+      }
+
+      async function pollOnlineRoom(sid) {
+        if (sid !== state.sessionId || state.mode !== "online") return;
+        if (state.onlinePollInFlight) { scheduleOnlinePoll(sid, 1200); return; }
+        state.onlinePollInFlight = true;
+        try {
+          const room = await OnlineManager.fetchRoomState(state.onlineRoomId);
+          if (sid !== state.sessionId) return;
+
+          if (!state.onlineGuestJoined && room.guestJoined) {
+            state.onlineGuestJoined = true;
+            state.onlineGuestName = room.guestName || "白プレイヤー";
+            sound.playProvisional(true);
+            state.subNotice = `${state.onlineGuestName} さんが参加しました！`;
+            addLog(`対戦相手（${state.onlineGuestName}）が参加しました。対局開始！`, true);
+            if (state.phase === "WAITING_OPPONENT") { beginTurn(); return; }
+          }
+
+          const moves = Array.isArray(room.moves) ? room.moves : [];
+          const pendingMoves = moves.filter(m => m && m.seq > state.onlineMoveSeq);
+          if (pendingMoves.length > 0) {
+            for (let i = 0; i < pendingMoves.length - 1; i++) {
+              const m = pendingMoves[i];
+              applyMoveInstant(m, false);
+              state.onlineMoveSeq = m.seq;
+            }
+            const latest = pendingMoves[pendingMoves.length - 1];
+            state.onlineMoveSeq = latest.seq;
+            applyRemoteMoveAnimated(latest);
+            return;
+          }
+        } catch (err) {
+          console.warn("ルーム同期エラー:", err);
+        } finally {
+          state.onlinePollInFlight = false;
+        }
+        if (sid === state.sessionId && state.mode === "online" &&
+            (state.phase === "WAITING_OPPONENT" || state.phase === "REMOTE_WAITING" || state.phase === "GAME_OVER")) {
+          scheduleOnlinePoll(sid, state.phase === "GAME_OVER" ? 2600 : 1400);
+        }
+      }
+
+      function applyMoveInstant(m, silent = false) {
+        if (m.type === "PASS") {
+          const colorName = state.turn === BLACK ? "黒" : "白";
+          state.turnCount++; state.consecutivePasses++; state.lastConfirmedPos = -1;
+          addLog(`${state.turnCount}. ${colorName}：パス`);
+          if (state.consecutivePasses >= 2) {
+            state.phase = "GAME_OVER";
+            state.deadSet = BoardLogic.estimateDeadStones(state.board);
+            recomputeAndShowResult(!silent);
+          } else {
+            state.turn = state.turn === BLACK ? WHITE : BLACK;
+          }
+          return;
+        }
+        if (m.type === "RESIGN") { applyResignOutcome(m.player, !silent); return; }
+        if (m.type === "DEAD_SYNC") { state.deadSet = new Set(Array.isArray(m.dead) ? m.dead : []); recomputeAndShowResult(true); return; }
+        if (m.type === "MOVE") {
+          const p1Label = m.prov1 >= 0 ? idxToLabel(m.prov1) : "";
+          const p2Label = m.prov2 >= 0 ? idxToLabel(m.prov2) : "";
+          if (m.isBar) applyBarOutcome(m.chosenPos, m.chosenLabel, p1Label, p2Label, m.isSingleMode, true, silent);
+          else applySingleOutcome(m.chosenPos, m.chosenLabel, p1Label, p2Label, m.isSingleMode, true, silent);
+        }
+      }
+
+      function applyRemoteMoveAnimated(m) {
+        if (m.type === "PASS") { executePass(false); return; }
+        if (m.type === "RESIGN") { applyResignOutcome(m.player, true); return; }
+        if (m.type === "DEAD_SYNC") {
+          state.deadSet = new Set(Array.isArray(m.dead) ? m.dead : []);
+          state.subNotice = "相手が死石の調整を確定しました";
+          recomputeAndShowResult(true); return;
+        }
+        if (m.type === "MOVE") {
+          if (!m.isSingleMode && m.prov1 >= 0 && m.prov2 >= 0) {
+            state.prov1 = m.prov1; state.prov2 = m.prov2;
+            sound.playProvisional(false);
+            startLotteryAnimation(state.sessionId, m);
+          } else {
+            const p1Label = m.prov1 >= 0 ? idxToLabel(m.prov1) : "";
+            if (m.isBar) resolveBarMove(m.chosenPos, m.chosenLabel, p1Label, "", true);
+            else resolveMove(m.chosenPos, m.chosenLabel, p1Label, "", true);
+          }
+        }
+      }
+
+      function runCpuTurn(sid) {
+        if (sid !== state.sessionId) return;
+        if (state.barsLeft[state.turn] > 0) {
+          const barDecision = AIPlayer.chooseBarMoves(state.board, state.turn, state.difficulty, state.prob1);
+          if (barDecision.pass) { executePass(false); return; }
+          if (state.prob1 === 100) { resolveBarMove(barDecision.first, "100%", idxToLabel(barDecision.first), "", true); return; }
+          state.prov1 = barDecision.first; state.prov2 = barDecision.second;
+          sound.playProvisional(false); startLotteryAnimation(sid); return;
+        }
+        const decision = AIPlayer.chooseMoves(state.board, state.turn, state.difficulty, state.turnCount, state.consecutivePasses > 0, state.prob1);
+        if (decision.pass) { executePass(false); return; }
+        if (state.prob1 === 100) { resolveMove(decision.first, "100%", idxToLabel(decision.first), "", true); return; }
+        state.prov1 = decision.first; state.prov2 = decision.second;
+        sound.playProvisional(false); startLotteryAnimation(sid);
+      }
+
+      function handleBoardClick(idx) {
+        if (idx < 0) return;
+        if (state.phase === "SCORING_ADJUST") { toggleDeadGroupAt(idx); return; }
+        if ((state.phase !== "PLACE_1" && state.phase !== "PLACE_2") || !isLocalControllableTurn()) return;
+        sound.ensureContext();
+        const isTouch = lastInputType !== "mouse", inBarPhase = state.barsLeft[state.turn] > 0;
+        if (state.prob1 < 100 && state.phase === "PLACE_2" && idx === state.prov1) { cancelFirstProvisional(); return; }
+        if (isTouch) {
+          if (inBarPhase) {
+            if (!isValidBarCenter(state.board, state.turn, idx)) {
+              state.previewPos = -1; state.invalidPreviewPos = idx;
+              state.subNotice = "そこには三連石を置けません（盤外・既存の石・天元不可）";
+              sound.playCancel(); updateUI(); renderer.draw(state); return;
+            }
+            state.invalidPreviewPos = -1;
+            if (state.previewPos === idx) confirmAtPosition(idx);
+            else {
+              state.previewPos = idx;
+              state.subNotice = `${idxToLabel(idx)} をプレビュー中（再タップまたは「着手確定」で決定）`;
+              sound.playProvisional(true); updateUI(); renderer.draw(state);
+            }
+          } else {
+            if (state.board[idx] !== EMPTY) return;
+            state.invalidPreviewPos = -1;
+            if (state.previewPos === idx) confirmAtPosition(idx);
+            else {
+              state.previewPos = idx;
+              state.subNotice = `${idxToLabel(idx)} をプレビュー中（再タップまたは「着手確定」で決定）`;
+              sound.playProvisional(true); updateUI(); renderer.draw(state);
+            }
+          }
+          return;
+        }
+        confirmAtPosition(idx);
+      }
+
+      async function sendOnlineMoveAndProceed(idx, isSecondProvisional) {
+        const sid = state.sessionId, inBarPhase = state.barsLeft[state.turn] > 0;
+        let movePayload;
+        if (state.prob1 === 100) {
+          movePayload = { seq: state.onlineMoveSeq + 1, type: "MOVE", player: state.turn, isBar: inBarPhase, prov1: idx, prov2: -1, chosenPos: idx, chosenLabel: "100%", isSingleMode: true };
+        } else {
+          const isFirst = Math.random() < (state.prob1 / 100);
+          movePayload = {
+            seq: state.onlineMoveSeq + 1, type: "MOVE", player: state.turn, isBar: inBarPhase,
+            prov1: state.prov1, prov2: idx,
+            chosenPos: isFirst ? state.prov1 : idx,
+            chosenLabel: isFirst ? `${state.prob1}%` : `${state.prob2}%`,
+            isSingleMode: false
+          };
+          state.prov2 = idx;
+        }
+        const prevPhase = state.phase;
+        state.phase = "ONLINE_SENDING";
+        state.hoverPos = -1; state.previewPos = -1; state.invalidPreviewPos = -1;
+        updateUI(); renderer.draw(state);
+        try {
+          await OnlineManager.pushMove(state.onlineRoomId, movePayload);
+          if (sid !== state.sessionId) return;
+          state.onlineMoveSeq = movePayload.seq;
+          if (movePayload.isSingleMode) {
+            if (movePayload.isBar) resolveBarMove(idx, "100%", idxToLabel(idx), "", true);
+            else resolveMove(idx, "100%", idxToLabel(idx), "", true);
+          } else {
+            sound.playProvisional(false);
+            startLotteryAnimation(sid, movePayload);
+          }
+        } catch (err) {
+          if (sid !== state.sessionId) return;
+          if (isSecondProvisional) state.prov2 = -1;
+          state.phase = prevPhase;
+          state.subNotice = `送信エラー：${err.message}（もう一度お試しください）`;
+          sound.playCancel(); updateUI(); renderer.draw(state);
+        }
+      }
+
+      function confirmAtPosition(idx) {
+        if (idx < 0 || !isLocalControllableTurn()) return;
+        const inBarPhase = state.barsLeft[state.turn] > 0;
+        if (inBarPhase) {
+          if (!isValidBarCenter(state.board, state.turn, idx)) {
+            state.subNotice = "そこには三連石を置けません（盤外・既存の石・天元不可）";
+            sound.playCancel(); updateUI(); return;
+          }
+          CommunityManager.markAsPlayed();
+          if (state.prob1 === 100) {
+            if (state.mode === "online") { sendOnlineMoveAndProceed(idx, false); return; }
+            pushHumanUndoSnapshot();
+            state.hoverPos = -1; state.previewPos = -1; state.invalidPreviewPos = -1;
+            resolveBarMove(idx, "100%", idxToLabel(idx), "", true); return;
+          }
+          if (state.phase === "PLACE_1") {
+            if (countValidBarCenters(state.board, state.turn) < 2) { state.subNotice = "三連石を仮置きできる場所が2箇所未満です。パスしてください。"; updateUI(); return; }
+            state.prov1 = idx; state.previewPos = -1; state.invalidPreviewPos = -1;
+            state.phase = "PLACE_2"; state.subNotice = "";
+            sound.playProvisional(true); updateUI(); renderer.draw(state);
+          } else if (state.phase === "PLACE_2") {
+            if (idx === state.prov1) return;
+            if (state.mode === "online") { sendOnlineMoveAndProceed(idx, true); return; }
+            pushHumanUndoSnapshot();
+            state.prov2 = idx; state.hoverPos = -1; state.previewPos = -1; state.invalidPreviewPos = -1;
+            sound.playProvisional(false); startLotteryAnimation(state.sessionId);
+          }
+          return;
+        }
+        if (state.board[idx] !== EMPTY) return;
+        CommunityManager.markAsPlayed();
+        if (state.prob1 === 100) {
+          if (state.mode === "online") { sendOnlineMoveAndProceed(idx, false); return; }
+          pushHumanUndoSnapshot();
+          state.hoverPos = -1; state.previewPos = -1;
+          resolveMove(idx, "100%", idxToLabel(idx), "", true); return;
+        }
+        if (state.phase === "PLACE_1") {
+          let emptyCount = 0;
+          for (let i = 0; i < CELLS; i++) if (state.board[i] === EMPTY) emptyCount++;
+          if (emptyCount < 2) { state.subNotice = "空点が不足しています。パスしてください。"; updateUI(); return; }
+          state.prov1 = idx; state.previewPos = -1; state.phase = "PLACE_2"; state.subNotice = "";
+          sound.playProvisional(true); updateUI(); renderer.draw(state);
+        } else if (state.phase === "PLACE_2") {
+          if (idx === state.prov1) return;
+          if (state.mode === "online") { sendOnlineMoveAndProceed(idx, true); return; }
+          pushHumanUndoSnapshot();
+          state.prov2 = idx; state.hoverPos = -1; state.previewPos = -1;
+          sound.playProvisional(false); startLotteryAnimation(state.sessionId);
+        }
+      }
+
+      function cancelFirstProvisional() {
+        if (state.phase !== "PLACE_2" || !isLocalControllableTurn()) return;
+        state.prov1 = -1; state.previewPos = -1; state.invalidPreviewPos = -1;
+        state.phase = "PLACE_1"; sound.playCancel(); updateUI(); renderer.draw(state);
+      }
+
+      function applyBarOutcome(centerIdx, chosenLabel, p1Label, p2Label, isSingleMode, skipBeginTurn = false, silent = false) {
+        const colorName = state.turn === BLACK ? "黒" : "白", dirText = state.turn === BLACK ? "横" : "縦";
+        state.prov1 = -1; state.prov2 = -1;
+        const res = BoardLogic.applyConfirmedBar(state.board, state.turn, centerIdx);
+        state.turnCount++; state.consecutivePasses = 0; state.barsLeft[state.turn]--;
+        const pairPrefix = isSingleMode ? "" : `[${p1Label} / ${p2Label}] → `;
+        const probSuffix = isSingleMode ? "" : `(${chosenLabel})`;
+        if (res.outcome === "SUICIDE") {
+          state.lastConfirmedPos = -1;
+          if (state.turn === BLACK) state.capsWhite += 3; else state.capsBlack += 3;
+          state.subNotice = `${idxToLabel(centerIdx)}の三連石は呼吸点0のため消滅（相手アゲハマ+3）`;
+          if (!silent) { sound.playCancel(); renderer.addEffect("SUICIDE", centerIdx, "自殺手 +3"); }
+          addLog(`${state.turnCount}. ${colorName} 三連石(${dirText}) ${pairPrefix}${idxToLabel(centerIdx)}${probSuffix} 自殺消滅`, true);
+        } else {
+          state.bars.push({ id: state.nextBarId++, color: state.turn, cells: res.cells, center: centerIdx, orientation: state.turn === BLACK ? "H" : "V" });
+          pruneCapturedBars();
+          state.lastConfirmedPos = centerIdx;
+          if (!silent) sound.playConfirm(true);
+          if (res.capturedCount > 0) {
+            if (state.turn === BLACK) state.capsBlack += res.capturedCount; else state.capsWhite += res.capturedCount;
+            if (!silent) { sound.playCapture(res.capturedCount); for (const cp of res.capturedPositions) renderer.addEffect("CAPTURE", cp); }
+            state.subNotice = `三連石が ${idxToLabel(centerIdx)}${probSuffix} に確定！ ${res.capturedCount}子取り`;
+            addLog(`${state.turnCount}. ${colorName} 三連石(${dirText}) ${pairPrefix}${idxToLabel(centerIdx)}${probSuffix} ★${res.capturedCount}子取り`, true);
+          } else {
+            state.subNotice = isSingleMode ? `${colorName}：三連石を ${idxToLabel(centerIdx)} に配置` : `${colorName}：三連石が ${idxToLabel(centerIdx)}（${chosenLabel}）に確定`;
+            addLog(`${state.turnCount}. ${colorName} 三連石(${dirText}) ${pairPrefix}${idxToLabel(centerIdx)}${probSuffix}`);
+          }
+        }
+        state.turn = state.turn === BLACK ? WHITE : BLACK;
+        if (!skipBeginTurn) beginTurn();
+      }
+
+      function resolveBarMove(centerIdx, chosenLabel, p1Label, p2Label, isSingleMode) {
+        applyBarOutcome(centerIdx, chosenLabel, p1Label, p2Label, isSingleMode, false, false);
+      }
+
+      function startLotteryAnimation(sid, presetMove = null) {
+        state.phase = "ANIMATING"; state.animStart = performance.now(); updateUI();
+        let lastStep = -1;
+        const stepAnim = (now) => {
+          if (sid !== state.sessionId || state.phase !== "ANIMATING") return;
+          const elapsed = now - state.animStart, step = Math.floor(elapsed / 125);
+          if (step !== lastStep && elapsed < 1000) { lastStep = step; sound.playBlink(step); }
+          renderer.draw(state);
+          if (elapsed < 1000) animFrameId = requestAnimationFrame(stepAnim);
+          else finalizeLottery(sid, presetMove);
+        };
+        animFrameId = requestAnimationFrame(stepAnim);
+      }
+
+      function finalizeLottery(sid, presetMove = null) {
+        if (sid !== state.sessionId) return;
+        let chosenPos, chosenLabel;
+        if (presetMove) { chosenPos = presetMove.chosenPos; chosenLabel = presetMove.chosenLabel; }
+        else {
+          const isFirst = Math.random() < (state.prob1 / 100);
+          chosenPos = isFirst ? state.prov1 : state.prov2;
+          chosenLabel = isFirst ? `${state.prob1}%` : `${state.prob2}%`;
+        }
+        const p1Label = idxToLabel(state.prov1), p2Label = idxToLabel(state.prov2);
+        if (state.barsLeft[state.turn] > 0) resolveBarMove(chosenPos, chosenLabel, p1Label, p2Label, false);
+        else resolveMove(chosenPos, chosenLabel, p1Label, p2Label, false);
+      }
+
+      function applySingleOutcome(chosenPos, chosenLabel, p1Label, p2Label, isSingleMode, skipBeginTurn = false, silent = false) {
+        const colorName = state.turn === BLACK ? "黒" : "白";
+        state.prov1 = -1; state.prov2 = -1; state.turnCount++; state.consecutivePasses = 0;
+        const res = BoardLogic.applyConfirmedMove(state.board, state.turn, chosenPos);
+        pruneCapturedBars();
+        const pairPrefix = isSingleMode ? "" : `[${p1Label} / ${p2Label}] → `;
+        const probSuffix = isSingleMode ? "" : `(${chosenLabel})`;
+        if (res.outcome === "TENGEN") {
+          state.lastConfirmedPos = -1;
+          state.subNotice = `${colorName}の石が天元に打たれ消滅しました（実質パス）`;
+          if (!silent) { sound.playTengenVanish(); renderer.addEffect("TENGEN", TENGEN, "天元消滅"); }
+          addLog(`${state.turnCount}. ${colorName} ${pairPrefix}天元${probSuffix}で消滅`, true);
+        } else if (res.outcome === "SUICIDE") {
+          state.lastConfirmedPos = -1;
+          if (state.turn === BLACK) state.capsWhite += 1; else state.capsBlack += 1;
+          state.subNotice = `${idxToLabel(chosenPos)}は着手禁止点のため消滅（相手+1）`;
+          if (!silent) { sound.playCancel(); renderer.addEffect("SUICIDE", chosenPos, "自殺点 +1"); }
+          addLog(`${state.turnCount}. ${colorName} ${pairPrefix}${idxToLabel(chosenPos)}${probSuffix} 自殺点消滅`, true);
+        } else {
+          state.lastConfirmedPos = chosenPos;
+          if (!silent) sound.playConfirm(false);
+          if (res.capturedCount > 0) {
+            if (state.turn === BLACK) state.capsBlack += res.capturedCount; else state.capsWhite += res.capturedCount;
+            if (!silent) { sound.playCapture(res.capturedCount); for (const cp of res.capturedPositions) renderer.addEffect("CAPTURE", cp); }
+            state.subNotice = `${idxToLabel(chosenPos)}に確定！ 相手石を ${res.capturedCount}子 取り上げ`;
+            addLog(`${state.turnCount}. ${colorName} ${pairPrefix}${idxToLabel(chosenPos)}${probSuffix} ★${res.capturedCount}子取り`, true);
+          } else {
+            state.subNotice = isSingleMode ? `${idxToLabel(chosenPos)} に着手` : `${idxToLabel(chosenPos)}（${chosenLabel}）に確定`;
+            addLog(`${state.turnCount}. ${colorName} ${pairPrefix}${idxToLabel(chosenPos)}${probSuffix}`);
+          }
+        }
+        state.turn = state.turn === BLACK ? WHITE : BLACK;
+        if (!skipBeginTurn) beginTurn();
+      }
+
+      function resolveMove(chosenPos, chosenLabel, p1Label, p2Label, isSingleMode) {
+        applySingleOutcome(chosenPos, chosenLabel, p1Label, p2Label, isSingleMode, false, false);
+      }
+
+      async function executePass(fromHuman = true) {
+        const sid = state.sessionId;
+        if (fromHuman && state.mode === "online") {
+          if (!isLocalControllableTurn()) return;
+          const prevPhase = state.phase;
+          const movePayload = { seq: state.onlineMoveSeq + 1, type: "PASS", player: state.turn };
+          state.phase = "ONLINE_SENDING"; updateUI();
+          try {
+            await OnlineManager.pushMove(state.onlineRoomId, movePayload);
+            if (sid !== state.sessionId) return;
+            state.onlineMoveSeq = movePayload.seq;
+          } catch (err) {
+            if (sid !== state.sessionId) return;
+            state.phase = prevPhase; state.subNotice = `パスの送信に失敗：${err.message}`; updateUI(); return;
+          }
+        }
+        if (fromHuman) { CommunityManager.markAsPlayed(); pushHumanUndoSnapshot(); }
+        state.prov1 = -1; state.prov2 = -1; state.previewPos = -1; state.invalidPreviewPos = -1;
+        const colorName = state.turn === BLACK ? "黒" : "白";
+        state.turnCount++; state.consecutivePasses++; state.lastConfirmedPos = -1;
+        sound.playCancel();
+        addLog(`${state.turnCount}. ${colorName}：パス`);
+        state.subNotice = `${colorName}がパスしました`;
+        if (state.consecutivePasses >= 2) endGameByPasses();
+        else { state.turn = state.turn === BLACK ? WHITE : BLACK; beginTurn(); }
+      }
+
+      function applyResignOutcome(resigningColor, openModal = true) {
+        clearAsync(); state.phase = "GAME_OVER";
+        state.prov1 = -1; state.prov2 = -1; state.previewPos = -1;
+        const loser = resigningColor === BLACK ? "黒" : "白", winner = resigningColor === BLACK ? "白" : "黒";
+        addLog(`${loser}が投了。${winner}の中押し勝ち！`, true);
+        updateUI(); renderer.draw(state);
+        if (openModal) {
+          document.getElementById("result-winner").textContent = `${winner}の中押し勝ち！`;
+          document.getElementById("result-body").innerHTML = `<p style="text-align:center;margin:10px 0;">${loser}の投了により、${winner}の勝利となりました。</p>`;
+          document.getElementById("btn-adjust-dead").style.display = "none";
+          modalResult.classList.add("open");
+        }
+      }
+
+      async function executeResign() {
+        if (state.phase === "GAME_OVER" || state.phase === "ANIMATING") return;
+        const sid = state.sessionId, resignColor = state.turn;
+        if (state.mode === "online") {
+          if (!isLocalControllableTurn()) return;
+          const prevPhase = state.phase;
+          const movePayload = { seq: state.onlineMoveSeq + 1, type: "RESIGN", player: resignColor };
+          state.phase = "ONLINE_SENDING"; updateUI();
+          try {
+            await OnlineManager.pushMove(state.onlineRoomId, movePayload);
+            if (sid !== state.sessionId) return;
+            state.onlineMoveSeq = movePayload.seq;
+          } catch (err) {
+            if (sid !== state.sessionId) return;
+            state.phase = prevPhase; state.subNotice = `投了の送信に失敗：${err.message}`; updateUI(); return;
+          }
+        }
+        CommunityManager.markAsPlayed();
+        applyResignOutcome(resignColor, true);
+      }
+
+      function endGameByPasses() {
+        clearAsync(); state.phase = "GAME_OVER";
+        state.deadSet = BoardLogic.estimateDeadStones(state.board);
+        recomputeAndShowResult(true);
+        if (state.mode === "online") scheduleOnlinePoll(state.sessionId, 2400);
+      }
+
+      function recomputeAndShowResult(openModal = true) {
+        const res = BoardLogic.calculateTerritoryAndScore(state.board, state.deadSet, state.capsBlack, state.capsWhite, state.komi);
+        state.territoryMap = res.territoryMap; state.lastScoreData = res;
+        updateUI(); renderer.draw(state);
+        let winnerText = "引き分け（持碁）";
+        if (res.diff > 0) winnerText = `黒の ${res.diff}目勝ち！`;
+        else if (res.diff < 0) winnerText = `白の ${Math.abs(res.diff)}目勝ち！`;
+        document.getElementById("result-winner").textContent = winnerText;
+        document.getElementById("result-body").innerHTML = `
+          <table class="score-table">
+            <thead><tr><th>項目</th><th>黒</th><th>白</th></tr></thead>
+            <tbody>
+              <tr><td>地（囲った空点）</td><td>${res.blackTerritory}</td><td>${res.whiteTerritory}</td></tr>
+              <tr><td>アゲハマ（うち盤上死石）</td><td>${res.totalCapsBlack}（${res.deadWhiteCount}）</td><td>${res.totalCapsWhite}（${res.deadBlackCount}）</td></tr>
+              <tr><td>コミ</td><td>0</td><td>${res.komi}</td></tr>
+              <tr class="total-row"><td>合計</td><td>${res.totalBlack}</td><td>${res.totalWhite}</td></tr>
+            </tbody>
+          </table>
+          <p class="note-text" style="text-align:center;margin-top:8px;">※死石の判定を修正したい場合は「盤面で死石を調整」を押してください。</p>
+        `;
+        document.getElementById("btn-adjust-dead").style.display = "inline-block";
+        if (openModal) { addLog(`終局：${winnerText}（黒${res.totalBlack} vs 白${res.totalWhite}）`, true); modalResult.classList.add("open"); }
+      }
+
+      function toggleDeadGroupAt(idx) {
+        if (state.board[idx] === EMPTY) return;
+        const grp = BoardLogic.getGroup(state.board, idx);
+        if (grp.touchesTengen) { state.subNotice = "天元に繋がる石は無条件で生きているため死石にできません！"; sound.playCancel(); updateUI(); return; }
+        const currentlyDead = state.deadSet.has(idx);
+        for (const s of grp.stones) { if (currentlyDead) state.deadSet.delete(s); else state.deadSet.add(s); }
+        sound.playProvisional(true);
+        const res = BoardLogic.calculateTerritoryAndScore(state.board, state.deadSet, state.capsBlack, state.capsWhite, state.komi);
+        state.territoryMap = res.territoryMap;
+        state.subNotice = `現在計算：黒 ${res.totalBlack}目 vs 白 ${res.totalWhite}目`;
+        updateUI(); renderer.draw(state);
+      }
+
+      function drawLoop() {
+        renderer.draw(state);
+        if (renderer.effects.length > 0) requestAnimationFrame(() => drawLoop());
+      }
+
+      function updateUI() {
+        const turnName = state.turn === BLACK ? "黒" : "白", isLocal = isLocalControllableTurn(), inBarPhase = state.barsLeft[state.turn] > 0;
+        elStatusStone.className = `turn-stone-icon ${state.turn === BLACK ? "black" : "white"}`;
+        elCardBlack.classList.toggle("active", state.turn === BLACK && state.phase !== "GAME_OVER" && state.phase !== "WAITING_OPPONENT");
+        elCardWhite.classList.toggle("active", state.turn === WHITE && state.phase !== "GAME_OVER" && state.phase !== "WAITING_OPPONENT");
+        if (state.mode === "cpu") {
+          elRoleBlack.textContent = "あなた"; elRoleWhite.textContent = `CPU（${DIFF_LABELS[state.difficulty]}）`; elMetaDiff.textContent = `CPU: ${DIFF_LABELS[state.difficulty]}`;
+        } else if (state.mode === "online") {
+          if (state.myOnlineColor === BLACK) {
+            elRoleBlack.textContent = `あなた（${state.onlineHostName}）`;
+            elRoleWhite.textContent = state.onlineGuestJoined ? `相手（${state.onlineGuestName || "白"}）` : "参加待ち…";
+          } else {
+            elRoleBlack.textContent = `相手（${state.onlineHostName}）`;
+            elRoleWhite.textContent = `あなた（${state.onlineGuestName || "白"}）`;
+          }
+          elMetaDiff.textContent = `ネット対戦(${state.onlineRoomId})`;
+          elOnlineRoomPill.textContent = `ルーム: ${state.onlineRoomId}`;
+          elOnlineRolePill.textContent = state.myOnlineColor === BLACK ? "あなたは黒番（先手）" : "あなたは白番（後手）";
+          if (!state.onlineGuestJoined) elOnlineConnText.textContent = "相手の参加を待っています…（この番号を相手に伝えてください）";
+          else if (state.phase === "ONLINE_SENDING") elOnlineConnText.textContent = "着手を送信中…";
+          else if (state.phase === "REMOTE_WAITING") elOnlineConnText.textContent = "相手の着手を待機中…";
+          else if (state.phase === "GAME_OVER") elOnlineConnText.textContent = "対局終了";
+          else elOnlineConnText.textContent = "あなたの手番です";
+        } else {
+          elRoleBlack.textContent = "人間（プレイヤー1）"; elRoleWhite.textContent = "人間（プレイヤー2）"; elMetaDiff.textContent = "人間対人間";
+        }
+        elCapBlack.textContent = String(state.capsBlack); elCapWhite.textContent = String(state.capsWhite);
+        elBarBlack.textContent = state.barsLeft[BLACK] > 0 ? `残${state.barsLeft[BLACK]}本` : (state.barsPerPlayer === 0 ? "0本" : "完了");
+        elBarWhite.textContent = state.barsLeft[WHITE] > 0 ? `残${state.barsLeft[WHITE]}本` : (state.barsPerPlayer === 0 ? "0本" : "完了");
+        elMetaKomi.textContent = state.handicapCount === 0 ? "コミ: 6.5目（互先）" : `コミ: 0目（${state.handicapColor === BLACK ? "黒" : "白"}${state.handicapCount}子）`;
+        elMetaTurn.textContent = `手数: ${state.turnCount}`;
+        elStatusSub.textContent = state.subNotice;
+
+        if (state.phase === "WAITING_OPPONENT") elStatusText.textContent = `ネット対戦（ルーム ${state.onlineRoomId}）：相手の参加を待っています…`;
+        else if (state.phase === "ONLINE_SENDING") elStatusText.textContent = `${turnName}の着手をサーバーへ送信中…`;
+        else if (state.phase === "REMOTE_WAITING") elStatusText.textContent = `${turnName}（相手）の着手を待っています…`;
+        else if (state.phase === "PLACE_1") {
+          if (inBarPhase) {
+            const dir = state.turn === BLACK ? "横向き" : "縦向き";
+            elStatusText.textContent = state.prob1 === 100
+              ? `${turnName}の番：三連石（${dir}）を配置（残${state.barsLeft[state.turn]}本）`
+              : `${turnName}の番：三連石（${dir}）1個目を仮置き（${state.prob1}%・残${state.barsLeft[state.turn]}本）`;
+          } else {
+            elStatusText.textContent = state.prob1 === 100 ? `${turnName}の番：通常石を着手してください` : `${turnName}の番：1個目を仮置き（${state.prob1}%）`;
+          }
+        } else if (state.phase === "PLACE_2") {
+          elStatusText.textContent = inBarPhase ? `${turnName}の番：三連石（${state.turn === BLACK ? "横向き" : "縦向き"}）2個目を仮置き（${state.prob2}%）` : `${turnName}の番：2個目を仮置き（${state.prob2}%）`;
+        } else if (state.phase === "ANIMATING") elStatusText.textContent = inBarPhase ? `${turnName}の三連石：抽選中…` : `${turnName}の着手：抽選中…`;
+        else if (state.phase === "CPU_THINKING") elStatusText.textContent = `${turnName}（CPU・${DIFF_LABELS[state.difficulty]}）思考中…`;
+        else if (state.phase === "SCORING_ADJUST") elStatusText.textContent = "整地・死石確認中（盤面の石をクリックで切替）";
+        else if (state.phase === "GAME_OVER") elStatusText.textContent = "対局終了";
+        else elStatusText.textContent = "対局準備中";
+
+        const activeTurnHuman = (state.phase === "PLACE_1" || state.phase === "PLACE_2") && isLocal;
+        btnConfirmTouch.disabled = !(activeTurnHuman && state.previewPos >= 0);
+        btnCancelFirst.disabled = !(state.prob1 < 100 && state.phase === "PLACE_2" && isLocal);
+        btnUndo.disabled = !(state.mode === "cpu" && activeTurnHuman && state.humanUndoStack.length > 0);
+        btnPass.disabled = !activeTurnHuman;
+        btnResign.disabled = !activeTurnHuman;
+      }
+
+      function refreshSettingsFormUI() {
+        const val = elOpponentSelect.value;
+        elOnlineSetupError.textContent = "";
+        if (val === "online-host") {
+          elOnlineSetupBox.classList.add("active");
+          elSizeSelect.disabled = false; elBarCountSelect.disabled = false; elProbSelect.disabled = false; elHandicapSelect.disabled = false;
+          elOnlineRoomId.placeholder = "空欄なら自動発行";
+          elOnlineSetupNote.textContent = "※ルールを設定して「ルームを作って待機」を押してください。発行された番号を相手に伝えると対局できます。";
+          elSettingsNoteText.textContent = "※ネット対戦では、ルーム作成者が黒番（先手）、参加者が白番（後手）になります。";
+          btnSubmitSettings.textContent = "ルームを作って待機";
+        } else if (val === "online-guest") {
+          elOnlineSetupBox.classList.add("active");
+          elSizeSelect.disabled = true; elBarCountSelect.disabled = true; elProbSelect.disabled = true; elHandicapSelect.disabled = true;
+          elOnlineRoomId.placeholder = "ルーム番号を入力";
+          elOnlineSetupNote.textContent = "※相手（黒番）が作ったルーム番号を入力してください。盤サイズ・三連石・確率・置き石は相手の設定が自動反映されます。";
+          elSettingsNoteText.textContent = "※同じ部屋番号をもう一度入力すると、途中切断からの復帰もできます。";
+          btnSubmitSettings.textContent = "ルームに参加";
+        } else {
+          elOnlineSetupBox.classList.remove("active");
+          elSizeSelect.disabled = false; elBarCountSelect.disabled = false; elProbSelect.disabled = false; elHandicapSelect.disabled = false;
+          elSettingsNoteText.textContent = "※CPU対戦時は黒番です。置き石なし・白石置き石は黒番から、黒石置き石は白番から開始します（2子：右上・左下、4子：四隅、6子：四隅＋左右の辺の星）。";
+          btnSubmitSettings.textContent = "対局開始";
+        }
+      }
+
+      elOpponentSelect.addEventListener("change", refreshSettingsFormUI);
+
+      function checkInviteQueryParam() {
+        try {
+          const roomParam = new URLSearchParams(window.location.search).get("room");
+          if (roomParam && roomParam.trim()) {
+            elOpponentSelect.value = "online-guest";
+            elOnlineRoomId.value = roomParam.trim();
+          }
+        } catch (_) {}
+        refreshSettingsFormUI();
+      }
+
+      canvas.addEventListener("pointerdown", (e) => { lastInputType = e.pointerType || "mouse"; });
+      canvas.addEventListener("pointermove", (e) => {
+        if (e.pointerType !== "mouse") return;
+        lastInputType = "mouse";
+        if ((state.phase !== "PLACE_1" && state.phase !== "PLACE_2") || !isLocalControllableTurn()) {
+          if (state.hoverPos !== -1) { state.hoverPos = -1; renderer.draw(state); }
+          return;
+        }
+        const idx = renderer.pixelToGrid(e.clientX, e.clientY);
+        if (idx !== state.hoverPos) { state.hoverPos = idx; renderer.draw(state); }
+      });
+      canvas.addEventListener("pointerleave", () => { if (state.hoverPos !== -1) { state.hoverPos = -1; renderer.draw(state); } });
+      canvas.addEventListener("click", (e) => handleBoardClick(renderer.pixelToGrid(e.clientX, e.clientY)));
+
+      btnConfirmTouch.addEventListener("click", () => { if (state.previewPos >= 0) { sound.ensureContext(); confirmAtPosition(state.previewPos); } });
+      btnCancelFirst.addEventListener("click", cancelFirstProvisional);
+      btnUndo.addEventListener("click", executeUndoTwoMoves);
+      btnPass.addEventListener("click", () => { if ((state.phase === "PLACE_1" || state.phase === "PLACE_2") && isLocalControllableTurn()) { sound.ensureContext(); executePass(true); } });
+      btnResign.addEventListener("click", () => { if ((state.phase === "PLACE_1" || state.phase === "PLACE_2") && isLocalControllableTurn()) { if (confirm("本当に投了しますか？")) executeResign(); } });
+
+      btnCopyRoom.addEventListener("click", async () => {
+        if (!state.onlineRoomId) return;
+        try { await navigator.clipboard.writeText(state.onlineRoomId); state.subNotice = `ルーム番号「${state.onlineRoomId}」をコピーしました！`; updateUI(); }
+        catch (_) { prompt("こちらのルーム番号をコピーして相手に伝えてください：", state.onlineRoomId); }
+      });
+      btnCopyInvite.addEventListener("click", async () => {
+        if (!state.onlineRoomId) return;
+        const urlObj = new URL(window.location.href); urlObj.searchParams.set("room", state.onlineRoomId);
+        try { await navigator.clipboard.writeText(urlObj.toString()); state.subNotice = "招待URLをコピーしました！相手に送ってください。"; updateUI(); }
+        catch (_) { prompt("こちらの招待URLをコピーして相手に送ってください：", urlObj.toString()); }
+      });
+
+      btnSound.addEventListener("click", () => {
+        sound.enabled = !sound.enabled;
+        btnSound.textContent = `効果音: ${sound.enabled ? "ON" : "OFF"}`;
+        if (sound.enabled) sound.playProvisional(true);
+      });
+      btnRules.addEventListener("click", () => modalRules.classList.add("open"));
+      document.getElementById("btn-close-rules").addEventListener("click", () => modalRules.classList.remove("open"));
+      btnRestart.addEventListener("click", () => {
+        btnCloseSettings.style.display = state.phase !== "IDLE" ? "inline-block" : "none";
+        elOnlineSetupError.textContent = "";
+        modalSettings.classList.add("open");
+      });
+      btnCloseSettings.addEventListener("click", () => modalSettings.classList.remove("open"));
+
+      settingsForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        sound.ensureContext();
+        elOnlineSetupError.textContent = "";
+        const opponentVal = elOpponentSelect.value;
+        const boardSize = Number(elSizeSelect.value);
+        const barCount = Number(elBarCountSelect.value);
+        const prob1 = Number(elProbSelect.value);
+        const handicapVal = elHandicapSelect.value;
+        let handicapColor = EMPTY, handicapCount = 0;
+        if (handicapVal.startsWith("B")) { handicapColor = BLACK; handicapCount = Number(handicapVal.slice(1)); }
+        else if (handicapVal.startsWith("W")) { handicapColor = WHITE; handicapCount = Number(handicapVal.slice(1)); }
+
+        if (opponentVal === "online-host") {
+          const roomInput = elOnlineRoomId.value.trim(), playerName = elOnlinePlayerName.value.trim() || "黒プレイヤー";
+          btnSubmitSettings.disabled = true; btnSubmitSettings.textContent = "ルーム作成中…";
+          try {
+            const data = await OnlineManager.createRoom(roomInput, playerName, { boardSize, barCount, prob1, handicapColor, handicapCount });
+            modalSettings.classList.remove("open");
+            startNewGame({
+              mode: "online", myOnlineColor: BLACK, roomId: data.roomId,
+              hostName: data.room.hostName, guestName: data.room.guestName || "", guestJoined: Boolean(data.room.guestJoined),
+              boardSize, barCount, prob1, handicapColor, handicapCount
+            });
+          } catch (err) {
+            elOnlineSetupError.textContent = err.message;
+          } finally {
+            btnSubmitSettings.disabled = false; refreshSettingsFormUI();
+          }
+          return;
+        }
+
+        if (opponentVal === "online-guest") {
+          const roomInput = elOnlineRoomId.value.trim();
+          if (!roomInput) { elOnlineSetupError.textContent = "参加するルーム番号を入力してください。"; return; }
+          const playerName = elOnlinePlayerName.value.trim() || "白プレイヤー";
+          btnSubmitSettings.disabled = true; btnSubmitSettings.textContent = "ルーム接続中…";
+          try {
+            const data = await OnlineManager.joinRoom(roomInput, playerName);
+            const cfg = (data.room && data.room.config) || {};
+            modalSettings.classList.remove("open");
+            startNewGame({
+              mode: "online", myOnlineColor: WHITE, roomId: data.roomId,
+              hostName: data.room.hostName || "黒プレイヤー", guestName: data.room.guestName || playerName, guestJoined: true,
+              initialMoves: Array.isArray(data.room.moves) ? data.room.moves : [],
+              boardSize: Number(cfg.boardSize) || 13,
+              barCount: (cfg.barCount !== undefined && cfg.barCount !== null) ? Number(cfg.barCount) : 3,
+              prob1: Number(cfg.prob1) || 60,
+              handicapColor: Number(cfg.handicapColor) || EMPTY, handicapCount: Number(cfg.handicapCount) || 0
+            });
+          } catch (err) {
+            elOnlineSetupError.textContent = err.message;
+          } finally {
+            btnSubmitSettings.disabled = false; refreshSettingsFormUI();
+          }
+          return;
+        }
+
+        const mode = opponentVal === "pvp" ? "pvp" : "cpu";
+        const difficulty = opponentVal === "pvp" ? "intermediate" : opponentVal;
+        modalSettings.classList.remove("open");
+        startNewGame({ mode, difficulty, boardSize, barCount, prob1, handicapColor, handicapCount });
+      });
+
+      document.getElementById("btn-adjust-dead").addEventListener("click", () => {
+        modalResult.classList.remove("open");
+        state.phase = "SCORING_ADJUST";
+        elAdjustBar.classList.add("active");
+        updateUI(); renderer.draw(state);
+      });
+
+      btnFinishAdjust.addEventListener("click", async () => {
+        state.phase = "GAME_OVER";
+        elAdjustBar.classList.remove("active");
+        if (state.mode === "online") {
+          try {
+            const payload = { seq: state.onlineMoveSeq + 1, type: "DEAD_SYNC", player: state.myOnlineColor, dead: Array.from(state.deadSet || []) };
+            await OnlineManager.pushMove(state.onlineRoomId, payload);
+            state.onlineMoveSeq = payload.seq;
+          } catch (err) {
+            state.subNotice = `死石調整の共有に失敗：${err.message}`;
+          }
+          scheduleOnlinePoll(state.sessionId, 2400);
+        }
+        recomputeAndShowResult(true);
+      });
+
+      document.getElementById("btn-new-from-result").addEventListener("click", () => {
+        modalResult.classList.remove("open");
+        btnCloseSettings.style.display = "none";
+        modalSettings.classList.add("open");
+      });
+
+      function openCommentsModal() {
+        document.getElementById("comment-meta-preview").textContent = `対局設定: ${CommunityManager.getCurrentMetaSummary()}`;
+        document.getElementById("comment-feedback").textContent = "";
+        CommunityManager.updateFormAvailability();
+        modalComments.classList.add("open");
+        CommunityManager.fetchCommunityData();
+      }
+
+      btnComments.addEventListener("click", openCommentsModal);
+      document.getElementById("btn-open-comments-from-result").addEventListener("click", () => { modalResult.classList.remove("open"); openCommentsModal(); });
+      document.getElementById("btn-close-comments").addEventListener("click", () => modalComments.classList.remove("open"));
+      document.getElementById("btn-close-comments-top").addEventListener("click", () => modalComments.classList.remove("open"));
+      document.getElementById("btn-refresh-comments").addEventListener("click", () => CommunityManager.fetchCommunityData());
+      document.getElementById("comment-message").addEventListener("input", (e) => {
+        document.getElementById("comment-char-counter").textContent = `${e.target.value.length} / 300文字`;
+      });
+      document.getElementById("comment-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        CommunityManager.submitComment(document.getElementById("comment-name").value, document.getElementById("comment-message").value);
+      });
+      modalRules.addEventListener("click", (e) => { if (e.target === modalRules) modalRules.classList.remove("open"); });
+      modalComments.addEventListener("click", (e) => { if (e.target === modalComments) modalComments.classList.remove("open"); });
+
+      let resizeTimer = null;
+      window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => { renderer.resize(); renderer.draw(state); }, 60);
+      });
+
+      checkInviteQueryParam();
+      CommunityManager.init();
+      renderer.resize();
+      renderer.draw(state);
+    })();
+  </script>
+</body>
+</html>
